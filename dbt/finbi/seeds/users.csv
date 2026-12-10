@@ -1,0 +1,6 @@
+user_id,display_name,is_synthetic,description
+anna,Anna,false,Real Erste + Revolut exports
+syn_diak,Kiss Bence,true,Student; Erste only
+syn_eszter,Nagy Eszter,true,Household hh_nagy_kovacs; pays rent and utilities
+syn_akos,Kovács Ákos,true,Household hh_nagy_kovacs; buys groceries; pays his share to Eszter
+syn_szabaduszo,Tóth Dániel,true,Freelancer; EUR invoices on Revolut

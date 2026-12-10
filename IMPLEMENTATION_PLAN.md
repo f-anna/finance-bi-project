@@ -25,7 +25,7 @@ To aim for the *megajánlott jegy* level, the plan targets these grading criteri
   - **Real user (the author):**
     - an **Erste** export, which has only HUF rows;
     - a **Revolut** export.
-  - **Synthetic users:** 2–3 generated users, written in the **same two real formats** (Erste and Revolut), so the whole pipeline is uniform.
+  - **Synthetic users:** 4 generated users, written in the **same two real formats** (Erste and Revolut), so the whole pipeline is uniform. Two of them form a shared household.
   - **Why not a public dataset:** the Kaggle candidates are [Digital Wallet](https://baselight.app/u/kaggle/dataset/harunrai_digital_wallet_transactions), [IBM credit card](https://yawetse.github.io/data-protection-exploration/docs/examples/understanding-sample-datasets/credit-card-transactions), [Personal Budget](https://baselight.app/u/kaggle/dataset/ismetsemedov_personal_budget_transactions_dataset) and [priyamchoksi](https://baselight.app/u/kaggle/dataset/priyamchoksi_credit_card_transactions_dataset). All are US or INR based, have one currency and no account dimension, so none fits.
 - **Core business problem (from real life).**
   - The author uses Erste and Revolut side by side and has no combined view of the two.
@@ -117,7 +117,18 @@ To aim for the *megajánlott jegy* level, the plan targets these grading criteri
    - Own account numbers and partner account numbers are stored only as SHA-256 hashes (needed for transfer matching).
    - `data/landing/` and any Power BI cache/pbix holding real data are git-ignored.
    - The real user can be shown under a pseudonym in the demo.
-8. **Python is pinned to 3.12** with uv, for dbt and Dagster compatibility.
+8. **Shared households** (added 2026-12-10).
+   - Users can be linked into a household (`households.csv` seed, with validity dates).
+   - Transfers between members (a monthly shared-cost contribution Erste → Erste; split bills Revolut → Revolut) are matched like own-account transfers.
+   - **Transfers between household members are never income or spending**, in either view:
+     - in the household view, only money from outside counts as income and only money spent outside counts as spending;
+     - in the personal view, those transfers show separately as "sent to / received from household".
+   - A transfer's `internal_scope` is `self` (between one user's own accounts), `household` (between members) or empty (real income or spending).
+9. **Recurring (fixed monthly) expenses** (added 2026-12-10).
+   - Subscriptions (Netflix, Spotify, ChatGPT…) and bills (rent, utilities, phone) are **detected from the data**, not tagged by hand.
+   - They are reported separately: monthly fixed cost, status (active / cancelled / new), price rises, the next expected charge.
+   - They also feed the run-rate forecast's "fixed items not yet booked this month".
+10. **Python is pinned to 3.12** with uv, for dbt and Dagster compatibility.
 
 ---
 
@@ -128,14 +139,14 @@ finance-bi-project/
   .env.example                PG creds, MNB currencies, date ranges
   pyproject.toml              uv: dagster, dagster-dbt, dagster-webserver, dbt-postgres, psycopg[binary],
                               pandas, sqlalchemy, requests, lxml, statsmodels, faker, pytest
-  data/landing/{erste,revolut,mnb,ksh}/   (git-ignored; real exports go here)
+  data/landing/{erste,revolut}/<user_id>/, data/landing/{mnb,ksh}/   (git-ignored; real exports go here)
   src/finbi/
     config.py, db.py          connection + generic "load file → raw table + load_log" helper
     generator/                personas.py, merchants.py, generate.py → synthetic users in Erste + Revolut formats
     ingest/
       erste.py                whitelisted columns, hashing → raw.erste_transactions
       revolut.py              → raw.revolut_transactions
-      (the file owner/user comes from the file name convention or a `users.yml` mapping)
+      (the file owner comes from the folder: data/landing/<bank>/<user_id>/…)
       mnb.py                  SOAP GetExchangeRates call; raw XML archived to landing; parse → raw.mnb_rates
       ksh.py                  STADAT CPI CSV (HU number format, multi-row header) → raw.ksh_cpi
     forecast/ml_forecast.py   statsmodels ETS per user×category on daily spend → mart.forecast_ml (+ backtest)
@@ -143,15 +154,19 @@ finance-bi-project/
   dbt/finbi/
     dbt_project.yml, profiles.yml (env_var based), macros/generate_schema_name.sql
     seeds/  merchant_mapping.csv (regex → canonical merchant + category), erste_category_mapping.csv,
-            own_accounts.csv (hashed account → user, bank, type, opening balance), budgets.csv
+            own_accounts.csv (hashed account → user, bank, type, opening balance), budgets.csv,
+            users.csv, households.csv (household_id, user_id, valid_from, valid_to),
+            recurring_overrides.csv (force a counterparty in or out of recurring detection)
     models/staging/      stg_erste__transactions, stg_revolut__transactions, stg_mnb__rates, stg_ksh__cpi
     models/intermediate/ int_transactions_unioned (canonical model), int_fx_daily_filled, int_transfer_matches,
-                         int_revolut_exchanges, int_transactions_enriched (HUF, merchant/category, real value, is_internal)
+                         int_revolut_exchanges, int_transactions_enriched (HUF, merchant/category, real value, is_internal),
+                         int_recurring_charges (charge series per user × counterparty with intervals)
     models/dwh/          dim_date, dim_user, dim_account, dim_category, dim_merchant, dim_currency,
                          fact_transaction, fact_fx_rate, fact_cpi_monthly
     models/mart/         mart_monthly_kpi, mart_category_month, mart_daily_spend, mart_forecast_runrate,
                          mart_forecast_comparison, mart_budget_vs_actual, mart_consolidated_balance,
-                         mart_money_flow, mart_fx_cost, mart_unmatched_transfers
+                         mart_money_flow, mart_fx_cost, mart_unmatched_transfers,
+                         mart_recurring_series, mart_recurring_calendar
     tests/ (singular), models/**/_schema.yml (generic tests + unit tests)
   tests/                pytest: test_erste_csv.py, test_revolut_csv.py, test_mnb_xml.py, test_ksh_csv.py,
                         fixtures/ (small anonymised/synthetic samples only)
@@ -182,7 +197,7 @@ finance-bi-project/
   - Write small anonymised fixtures for the tests.
 - **Synthetic users.** 2–3 personas, e.g.:
   - a student with a single bank;
-  - a family with Erste + Revolut;
+  - a couple sharing a household: two linked users with their own Erste (+ Revolut) accounts and transfers between them;
   - a freelancer with EUR income in Revolut, so MNB conversion has real EUR/USD rows to work on.
 - **Generated content.**
   - Recurring salary, rent and utilities.
@@ -200,13 +215,34 @@ finance-bi-project/
   - A few unmatched transfers.
 - **Output.** Monthly files in the exact Erste and Revolut formats, so the Dagster sensor can "receive" new files.
 - **Done when:** the output is deterministic for a given seed.
+- **Status: done (2026-12-10).**
+  - Code: `src/finbi/generator/` (`catalog.py`, `personas.py`, `simulate.py`, `formats.py`, `generate.py`); tests: `tests/test_generator.py`.
+  - Every user has scheduled subscriptions (`personas.Subscription`), with:
+    - price rises;
+    - cancellations;
+    - yearly plans;
+    - a card switch from Erste to Revolut;
+    - USD/EUR-priced services whose HUF amount drifts;
+    - new Erste terminal codes on each charge (`Spotify P{code}`).
+  - Users:
+    - `syn_diak`: Erste only.
+    - Household `hh_nagy_kovacs`:
+      - `syn_eszter`: pays rent and utilities; Revolut from 2023-06, EUR trips, savings pocket;
+      - `syn_akos`: buys most groceries and fuel; Revolut from 2024-02.
+      - Ákos pays a monthly shared-cost contribution to Eszter Erste → Erste ("Azonnali forint átutalás bankon belül", matching account numbers on both sides). Both split bills Revolut → Revolut ("Átutalás neki/tőle", same timestamp; Revolut shows names in Western order, so name matching must ignore word order).
+      - The members are simulated on one shared event queue (`simulate_household`).
+    - `syn_szabaduszo`: EUR invoices on Revolut, exchanged to HUF and moved back to Erste; one GBP trip.
+    - The real user is `anna`.
+  - Seeds: `dbt/finbi/seeds/users.csv` and `households.csv`. A test checks that the household seed agrees with the generator.
+  - Checked: same header and byte format as the real exports; balances never go negative; savings rates 23–37%; the plan's matching rule pairs every Erste top-up; exchange legs pair by timestamp.
+  - Amounts follow an assumed inflation path, and FX uses approximate EUR/HUF anchors (`catalog.py`). Both are generator assumptions only; the pipeline uses real KSH and MNB data.
 
 ### 3. Ingestion jobs → raw (Python)
 - **Common helper.** Hash the file and skip it if it is already in `raw.load_log`. Load all columns as text, adding `_source_file`, `_batch_id` and `_loaded_at`.
 - **Job 1 – Bank transactions (Erste + Revolut).**
   - Detect the format from the header.
   - Keep only the whitelisted columns and hash the account numbers.
-  - Assign the user from `users.yml`/file name.
+  - Assign the user from the subfolder name (`data/landing/<bank>/<user_id>/`).
   - **Erste columns kept:**
     - Tranzakcióazonosító, Saját számlanév, Saját számlaszám#, Könyvelés dátuma;
     - Tranzakció dátuma és ideje, Összeg, Devizanem, Partner neve, Kategória;
@@ -234,10 +270,20 @@ finance-bi-project/
   - the bank category (Erste only);
   - the canonical transaction type: card_payment, transfer_out, transfer_in, topup, exchange, fee, atm, refund, interest.
 - **`int_transfer_matches`.**
-  - Candidates: an Erste outgoing transfer (partner = Revolut / LT IBAN / an own account) paired with a Revolut `TOPUP`/transfer-in from the same user.
+  - Scope `self`: an Erste outgoing transfer (partner = Revolut / LT IBAN / an own account) paired with a Revolut `TOPUP`/transfer-in from the same user.
+  - Scope `household`: a transfer whose counterparty is another member of the same household on that date.
+    - Erste ↔ Erste: the partner account hash equals the other member's own account hash.
+    - Revolut ↔ Revolut: the name in "Átutalás neki/tőle: …" matches the other member's name (token set, accents folded), with the same amount and timestamp.
   - Rules: equal amount, Revolut date within 0–3 days after the Erste date.
   - Each pair matched once, using `row_number()` over the date difference.
   - Other own-account moves are matched by account hash (`own_accounts` seed).
+- **`int_recurring_charges`.** Detect recurring expenses per user × normalised counterparty (merchant, or the partner of a transfer or direct debit), across both banks.
+  - Look at expenses only, not internal moves, with at least 3 charges.
+  - Intervals: monthly if the median gap between charges is 25–35 days with a standard deviation ≤ 4 days; yearly if 350–380 days.
+  - Amounts: stable when each charge is within ±8% of the previous one.
+    - A lasting step up is a price rise; a single outlier is not.
+    - A ±8% band absorbs FX drift on USD/EUR-priced services paid in HUF (e.g. ChatGPT).
+  - Applies the `recurring_overrides` seed (e.g. exclude a weekly grocery shop).
 - **`int_revolut_exchanges`.** Pair the two legs of each `Átváltás` on an identical start datetime, giving the effective rate (fee included).
 - **`stg_fx_rates`:** compute `rate_per_unit = rate / unit`.
 - **`stg_cpi`:** build a chained index level (base = latest month = 100) from the month-over-month indices.
@@ -245,7 +291,7 @@ finance-bi-project/
 - **`int_transactions_enriched`:**
   - normalise merchants with the `merchant_mapping` seed (regex);
   - categories: map the Erste category with a seed, derive the Revolut category from merchant rules, fall back to "Egyéb";
-  - flag `is_internal` (matched transfer or exchange) → excluded from income/expense;
+  - set `internal_scope` (`self` / `household` / null). Self moves are excluded from every KPI; household moves are excluded from household KPIs and shown as "household transfer" in personal KPIs;
   - convert to HUF;
   - compute `amount_huf_real = amount_huf × cpi_latest / cpi_month`, flagging months whose CPI is not yet published.
 
@@ -257,12 +303,14 @@ finance-bi-project/
   - the fx rate;
   - `amount_huf` and `amount_huf_real`;
   - `direction` (income / expense / internal);
-  - `transfer_pair_id`.
+  - `internal_scope` (self / household / null) and `transfer_pair_id`;
+  - `is_recurring` and `recurring_series_id` (from `int_recurring_charges`), so any page can split fixed vs variable spending.
+- **`dim_household`** and a user → household bridge with validity dates; a transaction gets its household from the bridge as of its date.
 - **Other facts.** `fact_fx_rate` (daily) and `fact_cpi_monthly`.
 - **Materialization.** The facts are incremental on `_loaded_at`; the dimensions are tables.
 
 ### 6. dbt: mart layer + Python ML forecast (Job 6)
-- **`mart_monthly_kpi`.** Per user × account × month:
+- **`mart_monthly_kpi`.** Per user × account × month, plus a household-grain version `mart_household_monthly_kpi`:
   - nominal and real income and expense;
   - net savings and savings rate;
   - average daily spend;
@@ -278,6 +326,14 @@ finance-bi-project/
   - Foreign-currency balances are converted at that day's MNB rate.
 - **`mart_money_flow`.** Monthly flows income → Erste → Revolut → spending categories, for a Sankey chart.
 - **`mart_fx_cost`.** Per exchange, the effective rate vs the MNB mid rate, the hidden cost in HUF and its monthly total.
+- **`mart_recurring_series`.** One row per detected series. It holds:
+  - type: subscription (card payments) or bill (direct debit or transfer), plus cadence and category;
+  - current amount, monthly equivalent (yearly ÷ 12) and annual cost;
+  - first and last charge, the price-rise date with the old and new amount, and the bank of the last charge;
+  - a flag when the charge moved banks (e.g. Netflix from Erste to Revolut);
+  - next expected date = last charge + median interval;
+  - status: active (last charge within the interval + 7 days), cancelled (overdue) or new (first charge within 90 days).
+- **`mart_recurring_calendar`.** The current month's expected charges per series, paid or still due. It feeds `mart_forecast_runrate`'s fixed items not yet booked.
 - **`mart_unmatched_transfers`.** Transfers that look like Erste → Revolut moves but have no match, a data-quality output.
 
 ### 7. Tests
@@ -296,8 +352,9 @@ finance-bi-project/
   - `unique_combination_of_columns` (fx date + currency).
 - **dbt unit tests** (dbt ≥1.8) for:
   - merchant normalisation;
-  - **transfer matching** — edge cases: two identical amounts in a week, a 3-day lag, a missing counterpart;
-  - exchange pairing.
+  - **transfer matching** — edge cases: two identical amounts in a week, a 3-day lag, a missing counterpart, a household transfer outside the membership dates;
+  - exchange pairing;
+  - **recurring detection**: a skipped month, a price rise vs. FX drift, a cancellation, a yearly plan, a series that moves bank, a short February gap.
 - **Freshness.** `dbt source freshness` on `raw.mnb_rates` (warn after 3 days, error after 7) and on transactions (warn after 35 days).
 - **Singular tests.**
   - Every transaction gets an fx rate.
@@ -325,6 +382,7 @@ finance-bi-project/
 - **DAX measures.** Income, Expense, Net, Savings rate, YoY %, real vs nominal (a field parameter or toggle) and Forecast vs Budget.
 - **Page 1 – Áttekintő.**
   - Slicers: user, bank, account (multi-select) and date range.
+  - **Person / Household switch:** the household view adds up the members, with transfers between them removed. A "who paid the shared costs" breakdown shows each member's share of rent, utilities and groceries.
   - **Consolidated view:** the default shows all banks together with internal transfers removed; the bank slicer splits them.
   - Total balance across banks over time.
   - KPI cards for income, expense, net and savings rate, each nominal and real.
@@ -333,7 +391,8 @@ finance-bi-project/
   - A category → merchant matrix, sortable by amount.
   - A drill-down bar chart year → quarter → month → day.
   - A decomposition tree, a weekday × category heatmap and a top-N merchants list.
-  - Category slicer.
+  - Category slicer, plus a **Költéstípus** slicer: fixed (recurring) / variable.
+  - The monthly chart is stacked into fixed vs variable; recurring merchants carry a ↻ marker.
   - A **drill-through** page with transaction details.
 - **Page 3 – Pénzmozgás bankok között (new).**
   - A Sankey chart (AppSource custom visual) of income → Erste → Revolut → categories.
@@ -344,6 +403,12 @@ finance-bi-project/
   - Current month MTD + forecast (run-rate vs ML) vs budget, per category.
   - A cumulative daily spend line against last month and the average.
   - A backtest accuracy table.
+  - The recurring charges still due this month (calendar strip: paid vs upcoming), which the run-rate forecast adds, plus upcoming yearly renewals.
+- **Page 5 – Rendszeres kiadások (new, summary view).** Past charges are analysed on page 2 (fixed/variable slicer) and future ones on page 4; this page summarises the recurring items themselves.
+  - KPI cards: monthly fixed cost (subscriptions + bills), its share of spending, the annual cost of subscriptions, and warnings (price rises, cancelled items).
+  - A table of recurring items: type, cadence, bank, monthly amount, price change, next charge, and a status chip (active / price rise / cancelled).
+  - Recurring cost by category, and a timeline of changes in the last 12 months (new, price rise, cancelled).
+  - Links to pages 2 and 4.
 - **Optional.** RLS role per user, to demonstrate personal data separation.
 
 ### 10. Documentation & demo
