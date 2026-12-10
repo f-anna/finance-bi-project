@@ -45,10 +45,23 @@ Put the original exports into the landing folder. It is git-ignored, so real dat
 
 | Folder | Content |
 |---|---|
-| `data/landing/erste/` | Erste CSV exports (UTF-16) |
-| `data/landing/revolut/` | Revolut CSV exports (combined HUF + EUR statement) |
+| `data/landing/erste/<user_id>/` | Erste CSV exports (UTF-16) |
+| `data/landing/revolut/<user_id>/` | Revolut CSV exports (combined HUF + EUR statement) |
 | `data/landing/mnb/` | MNB web service responses (written by the pipeline) |
 | `data/landing/ksh/` | KSH STADAT CPI table |
+
+The subfolder name is the user id, e.g. `data/landing/erste/anna/erste_2025.csv`.
+
+### Synthetic users
+
+```powershell
+uv run python -m finbi.generator --seed 42 --clean                 # 4 synthetic users (one 2-person household), 2023-01-01 → yesterday
+uv run python -m finbi.generator --split month --from 2026-12-01   # only Dec 2026 as monthly files (sensor demo)
+uv run python -m finbi.generator --help
+```
+
+The generator writes the exact Erste and Revolut export formats into `data/landing/<bank>/syn_*/`. Its output is
+deterministic for a given seed.
 
 ## Power BI connection
 
