@@ -1,0 +1,39 @@
+# secrets
+.env
+
+# real bank exports and downloaded source files (landing layer) – never commit
+data/landing/**
+!data/landing/**/
+!data/landing/**/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# dbt
+dbt/finbi/target/
+dbt/finbi/dbt_packages/
+dbt/finbi/logs/
+dbt/finbi/.user.yml
+logs/
+
+# Dagster
+.dagster/
+tmp*/
+
+# Power BI: data cache / local settings may contain real data
+powerbi/**/.pbi/cache.abf
+powerbi/**/.pbi/localSettings.json
+*.pbix
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

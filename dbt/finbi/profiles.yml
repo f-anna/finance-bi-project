@@ -1,0 +1,14 @@
+# Credentials come from the environment (.env); run dbt via `uv run` from the project root
+# with --profiles-dir dbt/finbi, or let Dagster set it.
+finbi:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('PG_HOST', 'localhost') }}"
+      port: "{{ env_var('PG_PORT', '5432') | int }}"
+      dbname: "{{ env_var('PG_DATABASE', 'finbi') }}"
+      user: "{{ env_var('PG_USER', 'finbi') }}"
+      password: "{{ env_var('PG_PASSWORD') }}"
+      schema: stage
+      threads: 4

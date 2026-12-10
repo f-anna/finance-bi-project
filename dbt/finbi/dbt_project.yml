@@ -1,0 +1,31 @@
+name: finbi
+version: "0.1.0"
+config-version: 2
+profile: finbi
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+# Each layer lands in its own PostgreSQL schema (see macros/generate_schema_name.sql)
+models:
+  finbi:
+    staging:
+      +schema: stage
+      +materialized: view
+    intermediate:
+      +schema: stage
+      +materialized: table
+    dwh:
+      +schema: dwh
+      +materialized: table
+    mart:
+      +schema: mart
+      +materialized: table
+
+seeds:
+  finbi:
+    +schema: stage
