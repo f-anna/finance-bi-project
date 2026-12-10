@@ -114,7 +114,7 @@ To aim for the *megajánlott jegy* level, the plan targets these grading criteri
 6. **Forecast backtesting** (MAPE per method) is a "valós következtetés" deliverable.
 7. **Privacy by design.**
    - The ingest keeps only whitelisted columns, so card numbers, IBANs, addresses and BIC never reach the database.
-   - Own account numbers and partner account numbers are stored only as SHA-256 hashes (needed for transfer matching).
+   - Own account numbers and partner account numbers are stored only as keyed hashes (HMAC-SHA256 with `HASH_KEY` from `.env`), needed for transfer matching. A plain SHA-256 could be reversed by trying every account number of a bank. IBAN and domestic forms are normalised first, so they hash equally.
    - `data/landing/` and any Power BI cache/pbix holding real data are git-ignored.
    - The real user can be shown under a pseudonym in the demo.
 8. **Shared households** (added 2026-12-10).
@@ -238,6 +238,17 @@ finance-bi-project/
   - Amounts follow an assumed inflation path, and FX uses approximate EUR/HUF anchors (`catalog.py`). Both are generator assumptions only; the pipeline uses real KSH and MNB data.
 
 ### 3. Ingestion jobs → raw (Python)
+**Status: done (2026-12-10).** `src/finbi/ingest/` (`common`, `banks`, `mnb`, `ksh`), CLI `python -m finbi.ingest`, tests in `tests/test_ingest.py`.
+- Raw tables: `erste_transactions`, `revolut_transactions`, `mnb_rates`, `ksh_cpi` (long form: period, column, value), plus `load_log` and `rejected_rows` (account numbers masked).
+- First load: 7,412 Erste rows, 4,640 Revolut rows (real: 1,609 + 718, as profiled), 3,940 MNB rates (EUR, USD, GBP, CHF from 2023-01-01).
+- The MNB service answers over plain HTTP (`MNB_URL`). Every response is archived as XML in `data/landing/mnb/` and loaded from there, so loads are reproducible.
+- KSH (ara0040) blocks scripted downloads → the CSV (`stadat-ara0040-1.2.1.2-hu.csv`) is downloaded by hand.
+  - Format: cp1250, `;`, CRLF; title row, one header row (9 main groups + Összesen + pensioner CPI).
+  - Four **section lines** inside the data give the base: previous year = 100, previous month = 100, previous December = 100, cumulative year-to-date.
+  - The year is only on the first month of each year; the latest unpublished month has empty cells.
+  - Loaded in long form: 4,194 values, 2017-01 → 2026-11. Stage uses section `Előző hónap = 100,0%`, column `Összesen`.
+- For stage (step 4): when a file is re-exported (same path, new hash), use only the latest batch per file path; deduplicate across overlapping files by natural key.
+
 - **Common helper.** Hash the file and skip it if it is already in `raw.load_log`. Load all columns as text, adding `_source_file`, `_batch_id` and `_loaded_at`.
 - **Job 1 – Bank transactions (Erste + Revolut).**
   - Detect the format from the header.

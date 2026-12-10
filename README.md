@@ -48,9 +48,29 @@ Put the original exports into the landing folder. It is git-ignored, so real dat
 | `data/landing/erste/<user_id>/` | Erste CSV exports (UTF-16) |
 | `data/landing/revolut/<user_id>/` | Revolut CSV exports (combined HUF + EUR statement) |
 | `data/landing/mnb/` | MNB web service responses (written by the pipeline) |
-| `data/landing/ksh/` | KSH STADAT CPI table |
+| `data/landing/ksh/` | KSH STADAT CPI table, downloaded by hand (see below) |
 
-The subfolder name is the user id, e.g. `data/landing/erste/anna/erste_2025.csv`.
+The subfolder name is the user id, e.g. `data/landing/erste/anna/erste_2025.csv`. The user id must be listed in
+`dbt/finbi/seeds/users.csv`.
+
+**KSH CPI.** KSH blocks scripted downloads, so get the table by hand:
+open [STADAT 1.2.1.2 (ara0040)](https://www.ksh.hu/stadat_files/ara/hu/ara0040.html), download it as CSV and save
+it into `data/landing/ksh/`. Download it again each month after KSH publishes the new CPI.
+
+### Loading into raw
+
+```powershell
+uv run python -m finbi.ingest                                # all sources: bank exports, MNB (web call), KSH
+uv run python -m finbi.ingest transactions mnb               # some sources
+uv run python -m finbi.ingest mnb --no-fetch                 # load archived MNB XML only
+uv run python -m finbi.ingest transactions --full-refresh    # reload after regenerating the synthetic data
+```
+
+- Re-running is safe: a file already loaded (same SHA-256) is skipped. `raw.load_log` lists every load and
+  `raw.rejected_rows` the rows that could not be read.
+- Account numbers are stored only as keyed hashes (`HASH_KEY` in `.env`). Changing the key changes every hash,
+  so reload with `--full-refresh` afterwards.
+- MNB is fetched incrementally: only the days after the last loaded date, per currency.
 
 ### Synthetic users
 
