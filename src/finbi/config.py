@@ -34,6 +34,8 @@ class Settings:
         default_factory=lambda: tuple(c.strip().upper() for c in _env("MNB_CURRENCIES", "EUR").split(","))
     )
     history_start: date = field(default_factory=lambda: date.fromisoformat(_env("HISTORY_START", "2023-01-01")))
+    hash_key: str = field(default_factory=lambda: os.getenv("HASH_KEY", ""))
+    mnb_url: str = field(default_factory=lambda: _env("MNB_URL", "http://www.mnb.hu/arfolyamok.asmx"))
 
     @property
     def sqlalchemy_url(self) -> str:
