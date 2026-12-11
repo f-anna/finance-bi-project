@@ -86,6 +86,26 @@ models:
           - not_null
           - relationships:
               arguments: {to: ref('dim_date'), field: date_key}
+  - name: mart_household_transfers
+    description: "Transfers between members of a shared household, one row per matched pair (sender → receiver)."
+    columns:
+      - name: transfer_pair_id
+        data_tests: [unique, not_null]
+      - name: household_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_household'), field: household_key}
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: amount_huf
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments: {expression: "> 0"}
   - name: mart_recurring_calendar
     description: "Expected recurring charges per origin month and their status (paid / upcoming / overdue)."
     data_tests:
