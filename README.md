@@ -72,6 +72,18 @@ uv run python -m finbi.ingest transactions --full-refresh    # reload after rege
   so reload with `--full-refresh` afterwards.
 - MNB is fetched incrementally: only the days after the last loaded date, per currency.
 
+### Transformations (dbt)
+
+```powershell
+uv run --env-file .env dbt build            --project-dir dbt/finbi --profiles-dir dbt/finbi   # seeds + models + tests
+uv run --env-file .env dbt source freshness --project-dir dbt/finbi --profiles-dir dbt/finbi
+```
+
+The stage layer types and deduplicates the exports, matches transfers between your own accounts
+(Erste → Revolut top-ups, transfers to yourself, pockets, currency exchanges) and between household members,
+assigns categories, converts to HUF at the MNB rate, computes the inflation-adjusted value, and detects
+recurring expenses. The matching tolerances are `vars` in `dbt/finbi/dbt_project.yml`.
+
 ### Synthetic users
 
 ```powershell

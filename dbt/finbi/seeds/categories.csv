@@ -1,0 +1,32 @@
+category,category_group,kind,sort_order
+Élelmiszer,Étel és ital,expense,10
+Étterem és kávézó,Étel és ital,expense,11
+Közösségi közlekedés,Közlekedés,expense,20
+Autó és üzemanyag,Közlekedés,expense,21
+Lakbér,Lakhatás,expense,30
+Rezsi és szolgáltatók,Lakhatás,expense,31
+Lakberendezés és háztartás,Lakhatás,expense,32
+Előfizetések,Szabadidő,expense,40
+Szórakozás,Szabadidő,expense,41
+Hobbi és sport,Szabadidő,expense,42
+Utazás,Szabadidő,expense,43
+Ruházat,Vásárlás,expense,50
+Online vásárlás,Vásárlás,expense,51
+Elektronika,Vásárlás,expense,52
+Ajándék,Vásárlás,expense,53
+Drogéria és szépségápolás,Egészség és szépség,expense,60
+Egészség és gyógyszer,Egészség és szépség,expense,61
+Oktatás,Oktatás és gyerek,expense,70
+Gyerek és játék,Oktatás és gyerek,expense,71
+Biztosítás,Pénzügyek,expense,80
+Banki díjak,Pénzügyek,expense,81
+Adók és járulékok,Pénzügyek,expense,82
+Készpénzfelvétel,Pénzügyek,expense,83
+Átutalás magánszemélynek,Egyéb,expense,90
+Egyéb kiadás,Egyéb,expense,99
+Fizetés,Bevétel,income,100
+Kamat és hozam,Bevétel,income,101
+Egyéb bevétel,Bevétel,income,102
+Saját átvezetés,Belső mozgás,internal,200
+Háztartási átutalás,Belső mozgás,internal,201
+Devizaváltás,Belső mozgás,internal,202

@@ -29,3 +29,26 @@ models:
 seeds:
   finbi:
     +schema: stage
+    users:
+      +column_types: {user_id: text, display_name: text, is_synthetic: boolean, description: text}
+    households:
+      +column_types: {household_id: text, household_name: text, user_id: text, valid_from: date, valid_to: date}
+    categories:
+      +column_types: {category: text, category_group: text, kind: text, sort_order: integer}
+    erste_category_mapping:
+      +column_types: {erste_category: text, category: text}
+    merchant_mapping:
+      +column_types: {priority: integer, pattern: text, merchant: text, category: text}
+    recurring_overrides:
+      +column_types: {user_id: text, counterparty_pattern: text, action: text, note: text}
+
+vars:
+  # first day of the history (same as HISTORY_START in .env)
+  history_start: "2023-01-01"
+  # transfer matching windows (see IMPLEMENTATION_PLAN.md, findings from the real exports)
+  topup_amount_tolerance_huf: 1
+  topup_fx_tolerance_pct: 5
+  topup_window_before_hours: 1
+  topup_window_after_days: 6
+  transfer_window_days: 3
+  match_rounds: 4

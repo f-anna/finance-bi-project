@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from itertools import pairwise
 
 
 @dataclass(frozen=True)
@@ -134,22 +133,39 @@ def price_factor(d: date) -> float:
 
 # Approximate EUR/HUF mid rate anchors used by the generator. The real MNB rates are loaded in step 3;
 # the FX cost analysis compares synthetic exchanges with those real rates.
-_EURHUF_ANCHORS = [
-    (date(2023, 1, 1), 400.0), (date(2023, 4, 1), 377.0), (date(2023, 7, 1), 380.0), (date(2023, 10, 1), 386.0),
-    (date(2024, 1, 1), 382.0), (date(2024, 4, 1), 393.0), (date(2024, 7, 1), 395.0), (date(2024, 10, 1), 404.0),
-    (date(2025, 1, 1), 412.0), (date(2025, 4, 1), 405.0), (date(2025, 7, 1), 400.0), (date(2025, 10, 1), 392.0),
-    (date(2026, 1, 1), 388.0), (date(2026, 4, 1), 392.0), (date(2026, 7, 1), 380.0), (date(2026, 9, 1), 368.0),
-    (date(2027, 1, 1), 368.0),
-]
-_CROSS = {"EUR": 1.0, "GBP": 1.165, "USD": 0.925}
+# Monthly average MNB mid rates (HUF per unit) from 2023-01, taken from the MNB web service on 2026-12-10.
+# The synthetic users' foreign prices and exchanges follow them, so stage compares like with like.
+_MNB_MONTHLY: dict[str, tuple[float, ...]] = {
+    "EUR": (
+        395.8, 384.9, 384.8, 375.9, 372.6, 370.7, 379.0, 385.5, 386.5, 385.5, 379.0, 381.8,
+        382.1, 388.1, 395.3, 392.6, 387.4, 394.5, 392.8, 395.0, 394.9, 401.7, 409.6, 411.9,
+        411.9, 403.2, 399.8, 406.6, 404.0, 402.1, 399.2, 396.6, 391.8, 390.0, 384.4, 384.7,
+        384.3, 378.5, 389.1, 369.2, 358.4, 353.8, 359.2, 363.7, 365.1, 365.7, 367.0, 368.7,
+    ),
+    "GBP": (
+        448.7, 434.4, 436.4, 426.6, 427.8, 431.9, 441.5, 449.0, 448.5, 444.2, 435.4, 443.0,
+        445.1, 454.2, 462.2, 458.4, 452.8, 466.2, 465.6, 464.0, 469.9, 480.8, 491.4, 497.6,
+        491.0, 485.4, 477.6, 476.5, 478.8, 473.1, 461.5, 458.3, 450.9, 447.5, 436.7, 439.5,
+        442.8, 434.9, 449.0, 424.5, 413.9, 409.6, 420.7, 424.9, 425.5, 433.6, 439.3, 441.7,
+    ),
+    "USD": (
+        367.3, 359.2, 359.5, 342.7, 342.7, 342.1, 342.9, 353.3, 361.7, 364.9, 350.5, 350.1,
+        350.3, 359.7, 363.6, 366.0, 358.5, 366.7, 362.2, 358.9, 355.6, 368.1, 386.0, 392.7,
+        397.7, 387.3, 370.0, 362.7, 358.1, 349.0, 341.6, 341.1, 333.8, 335.0, 332.7, 328.7,
+        327.5, 320.0, 336.7, 315.5, 306.9, 307.2, 314.4, 314.1, 317.1, 326.3, 331.7, 339.6,
+    ),
+}
 
 
 def mid_rate(currency: str, d: date) -> float:
-    """Approximate HUF price of one unit of `currency` on day `d` (linear between anchors)."""
+    """HUF price of one unit of `currency` on day `d`: linear between monthly averages (placed mid-month)."""
     if currency == "HUF":
         return 1.0
-    for (d0, r0), (d1, r1) in pairwise(_EURHUF_ANCHORS):
-        if d0 <= d < d1:
-            t = (d - d0).days / (d1 - d0).days
-            return (r0 + (r1 - r0) * t) * _CROSS[currency]
-    return _EURHUF_ANCHORS[-1][1] * _CROSS[currency]
+    values = _MNB_MONTHLY[currency]
+    pos = (d.year - 2023) * 12 + (d.month - 1) + (d.day - 15) / 30.0  # month index; 0 = mid January 2023
+    if pos <= 0:
+        return values[0]
+    if pos >= len(values) - 1:
+        return values[-1]
+    i = int(pos)
+    return values[i] + (values[i + 1] - values[i]) * (pos - i)

@@ -270,6 +270,27 @@ finance-bi-project/
   - Parse the HU format: `;` separators, decimal comma, BOM and a multi-row header.
 
 ### 4. dbt: stage layer (Job 4 – Tisztítás)
+**Status: done (2026-12-10).** `dbt build`: 85 models, seeds and tests pass; `dbt source freshness` passes.
+- Models:
+  - staging views `stg_erste__transactions`, `stg_revolut__transactions`, `stg_mnb__rates`, `stg_ksh__cpi`;
+  - intermediate tables `int_fx_daily_filled`, `int_cpi_monthly`, `int_transactions_unioned`, `int_revolut_exchanges`, `int_transfer_matches`, `int_transactions_enriched`, `int_recurring_charges`.
+- Seeds: `categories` (31 canonical categories in 12 groups, kind expense/income/internal), `erste_category_mapping`, `merchant_mapping` (generic chain/keyword regex rules), `recurring_overrides`.
+- Results on the loaded data:
+  - **Real top-ups: 95/95 matched**, including the cross-currency one. Synthetic: every top-up except the planted ~1% orphans.
+  - 98 own-name transfers matched; 372 household transfers matched; 137 exchanges paired.
+  - Real exchanges cost 0.4–0.6% vs MNB.
+  - Expense categories come from merchant rules (87%), Erste's category (9%), the category learned from Erste for the same merchant (0.4%), or a default (3.4%, mostly transfers to people).
+  - 33 recurring series detected, including all scheduled synthetic subscriptions, bills, price rises, the Erste → Revolut switch and both yearly plans.
+- Changes against the design above, found on the data:
+  - **Dedupe:** the latest batch per file path counts; identical rows within one file are kept (occurrence number in the key) and flagged `is_repeated_row`.
+  - **Matching windows by date** for own-name and household transfers, because some Erste transfers carry no time of day.
+  - **The user's own name is learned** from matched cross-bank own-name pairs. A one-sided transfer to it (e.g. to an own account at a bank not in the data) is internal (`own_name_unmatched`).
+  - **Revolut savings-pocket payouts** to a person are transfers, not pocket moves.
+  - **Category kind must fit the sign:** Erste sometimes files an outgoing card payment under "Egyéb bevétel".
+  - **Erste's categories are inconsistent for one merchant** (Vinted under 4 categories), so merchant rules win over the bank's category, and the same merchant gets the same category on both banks.
+  - **Recurring regularity:** at least 80% of gaps within ±5 days of the median, instead of a standard-deviation limit (one skipped month would break that). Yearly plans allow up to 25% price steps and need a card subscription or at least 3 charges.
+  - **Generator FX:** the synthetic data now follows monthly MNB averages (`catalog._MNB_MONTHLY`); the old hand-made curve was ~8% off in 2026.
+
 - **`stg_erste__transactions` / `stg_revolut__transactions`:**
   - cast types and parse dates;
   - Revolut: keep only `State = COMPLETED`, and split `Fee` into a separate fee row/column;
