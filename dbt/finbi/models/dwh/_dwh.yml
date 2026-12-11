@@ -1,0 +1,192 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Calendar 2017 → end of next year, Hungarian names, public holidays (incl. Easter-based ones)."
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+      - name: date
+        data_tests: [unique, not_null]
+  - name: dim_user
+    description: "Users (real / synthetic)."
+    columns:
+      - name: user_key
+        data_tests: [unique, not_null]
+  - name: dim_household
+    description: "Households; a single user is a one-person household."
+    columns:
+      - name: household_key
+        data_tests: [unique, not_null]
+  - name: dim_account
+    description: "Accounts: Erste current account, Revolut currency balances and savings pockets."
+    columns:
+      - name: account_key
+        data_tests: [unique, not_null]
+      - name: user_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_user'), field: user_key}
+  - name: dim_category
+    description: "Canonical categories with group (drill-down) and kind (expense / income / internal)."
+    columns:
+      - name: category_key
+        data_tests: [unique, not_null]
+  - name: dim_merchant
+    description: "Merchants and counterparties, one per normalised key across both banks; '(nincs)' for rows without one."
+    columns:
+      - name: merchant_key
+        data_tests: [unique, not_null]
+  - name: dim_currency
+    description: "Currencies."
+    columns:
+      - name: currency_key
+        data_tests: [unique, not_null]
+  - name: dim_transaction_type
+    description: "Canonical transaction types with Hungarian labels."
+    columns:
+      - name: transaction_type_key
+        data_tests: [unique, not_null]
+  - name: dim_recurring_series
+    description: "Detected recurring series (subscription / bill, monthly / yearly)."
+    columns:
+      - name: recurring_series_key
+        data_tests: [unique, not_null]
+      - name: user_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_user'), field: user_key}
+      - name: merchant_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_merchant'), field: merchant_key}
+  - name: bridge_household_member
+    description: "Household membership with validity dates."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [household_key, user_key, valid_from]
+    columns:
+      - name: household_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_household'), field: household_key}
+      - name: user_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_user'), field: user_key}
+  - name: fact_transaction
+    description: "Grain: one completed transaction. Full rebuild (classification of old rows can change)."
+    columns:
+      - name: transaction_key
+        data_tests: [unique, not_null]
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: booking_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: user_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_user'), field: user_key}
+      - name: household_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_household'), field: household_key}
+      - name: account_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_account'), field: account_key}
+      - name: category_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_category'), field: category_key}
+      - name: merchant_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_merchant'), field: merchant_key}
+      - name: currency_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_currency'), field: currency_key}
+      - name: transaction_type_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_transaction_type'), field: transaction_type_key}
+      - name: recurring_series_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_recurring_series'), field: recurring_series_key}
+      - name: direction
+        data_tests:
+          - accepted_values:
+              arguments: {values: [income, expense, internal]}
+      - name: amount_huf
+        data_tests: [not_null]
+      - name: spend_huf
+        description: "Expense as a positive number (refunds negative); null for income and internal rows."
+  - name: fact_fx_rate
+    description: "Grain: day × currency. Incremental (delete+insert of the last 7 days)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [date_key, currency_key]
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: currency_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_currency'), field: currency_key}
+      - name: rate_per_unit
+        data_tests: [not_null]
+  - name: fact_cpi_monthly
+    description: "Grain: month. Price level (latest published month = 100) and deflator."
+    columns:
+      - name: month_date_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+  - name: fact_currency_exchange
+    description: "Grain: one Revolut currency exchange, with its cost vs the MNB rate."
+    columns:
+      - name: exchange_id
+        data_tests: [unique, not_null]
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: user_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_user'), field: user_key}
+      - name: currency_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_currency'), field: currency_key}
