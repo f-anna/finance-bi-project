@@ -9,6 +9,9 @@ select distinct on (recurring_series_id)
     case series_type when 'subscription' then 'Előfizetés' else 'Számla' end   as series_type_label,
     cadence,
     case cadence when 'monthly' then 'havi' else 'éves' end          as cadence_label,
-    category
+    category,
+    override_status,
+    override_next_date,
+    override_next_amount_huf
 from {{ ref('int_recurring_charges') }}
 order by recurring_series_id, transaction_date desc

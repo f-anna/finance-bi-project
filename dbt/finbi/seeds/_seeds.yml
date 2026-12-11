@@ -46,12 +46,12 @@ seeds:
           - relationships:
               arguments: {to: ref('categories'), field: category}
   - name: recurring_overrides
-    description: Exclude (or later force) a counterparty in recurring-expense detection.
+    description: "Exclude a counterparty from recurring-expense detection, or include one the data cannot show yet (with cadence, status, next charge). Real accounts' rules come from FINBI_RECURRING_OVERRIDES in .env."
     columns:
       - name: action
         data_tests:
           - accepted_values:
-              arguments: {values: [exclude]}
+              arguments: {values: [exclude, include]}
   - name: budgets
     description: "Monthly budget per user × category group, valid from a month until a newer row (synthetic users)."
     data_tests:
