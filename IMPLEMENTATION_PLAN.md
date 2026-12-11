@@ -328,6 +328,19 @@ finance-bi-project/
   - compute `amount_huf_real = amount_huf × cpi_latest / cpi_month`, flagging months whose CPI is not yet published.
 
 ### 5. dbt: dwh star schema (Job 5)
+**Status: done (2026-12-11).** The full `dbt build` passes; the `powerbi` role reads `dwh` but not `stage`.
+- Dimensions:
+  - `dim_date`: 2017 → end of next year, Hungarian month/weekday names, public holidays including the Easter-based ones, `is_workday`;
+  - `dim_user`, `dim_household` + `bridge_household_member`, `dim_account`, `dim_category`;
+  - `dim_merchant`: one per normalised key across both banks, plus "(nincs)";
+  - `dim_currency`, `dim_transaction_type`, `dim_recurring_series`.
+- Facts:
+  - `fact_transaction`: 12,072 rows. Ready-made report measures `spend_huf`/`income_huf` and their real versions; `is_recurring`, `spend_type` (Fix / Változó), `is_price_change`.
+  - `fact_fx_rate`, `fact_cpi_monthly`, `fact_currency_exchange`.
+- Tests: a relationships test from every fact foreign key to its dimension; reconciliation with stage (row count and HUF total per user and direction); internal moves are never income or spending.
+- **Deviation:** `fact_transaction` is rebuilt in full, not incrementally. New data can change the classification of old rows: a third charge makes the first two recurring, and a late Revolut file matches an older top-up. Incremental loading is used where it is correct: `fact_fx_rate` (delete+insert of the last 7 days).
+- Left for step 6: account balances over time. Erste exports carry no balance, so balances need an anchor; the mart will compute them from cumulative flows, anchored to Revolut's reported balance.
+
 - **Dimensions.** `dim_date` (via dbt_utils.date_spine, with the HU month names, weekday and is_weekend), plus user, account (type, bank, currency), category (with a group, e.g. Housing / Food / Transport…), merchant and currency. Surrogate keys come from `dbt_utils.generate_surrogate_key`.
 - **`fact_transaction`.** Grain: one transaction. It carries:
   - the FKs;
