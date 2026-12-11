@@ -1,0 +1,23 @@
+table Értékmód
+	lineageTag: 263fd95b-e520-57e5-87dc-7fa32229e4d7
+
+	column Mód
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sortByColumn: Sorrend
+		lineageTag: ad806f86-f4ac-5cba-a2dc-928da9531ca7
+		sourceColumn: [Mód]
+
+	column Sorrend
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		lineageTag: 8727658a-5267-574f-962b-e0810cb4a291
+		sourceColumn: [Sorrend]
+
+	partition Értékmód = calculated
+		mode: import
+		source = DATATABLE("Mód", STRING, "Sorrend", INTEGER, {{"Névérték", 1}, {"Reálérték", 2}})

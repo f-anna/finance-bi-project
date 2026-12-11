@@ -1,0 +1,384 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "rendszeres_v10",
+  "position": {
+    "x": 16,
+    "y": 202,
+    "z": 9000,
+    "width": 760,
+    "height": 510,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rendszeres tételek állapota"
+                    }
+                  },
+                  "Property": "Tétel"
+                }
+              },
+              "queryRef": "Rendszeres tételek állapota.Tétel",
+              "nativeQueryRef": "Tétel"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rendszeres tételek állapota"
+                    }
+                  },
+                  "Property": "Típus"
+                }
+              },
+              "queryRef": "Rendszeres tételek állapota.Típus",
+              "nativeQueryRef": "Típus"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rendszeres tételek állapota"
+                    }
+                  },
+                  "Property": "Gyakoriság"
+                }
+              },
+              "queryRef": "Rendszeres tételek állapota.Gyakoriság",
+              "nativeQueryRef": "Gyakoriság",
+              "displayName": "Ütem"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rendszeres tételek állapota"
+                    }
+                  },
+                  "Property": "Bank"
+                }
+              },
+              "queryRef": "Rendszeres tételek állapota.Bank",
+              "nativeQueryRef": "Bank"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rendszeres tételek állapota"
+                    }
+                  },
+                  "Property": "Havi összeg"
+                }
+              },
+              "queryRef": "Rendszeres tételek állapota.Havi összeg",
+              "nativeQueryRef": "Havi összeg",
+              "displayName": "Havi Ft"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rendszeres tételek állapota"
+                    }
+                  },
+                  "Property": "Változás"
+                }
+              },
+              "queryRef": "Rendszeres tételek állapota.Változás",
+              "nativeQueryRef": "Változás"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rendszeres tételek állapota"
+                    }
+                  },
+                  "Property": "Következő terhelés"
+                }
+              },
+              "queryRef": "Rendszeres tételek állapota.Következő terhelés",
+              "nativeQueryRef": "Következő terhelés",
+              "displayName": "Következő"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rendszeres tételek állapota"
+                    }
+                  },
+                  "Property": "Állapot"
+                }
+              },
+              "queryRef": "Rendszeres tételek állapota.Állapot",
+              "nativeQueryRef": "Állapot"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Rendszeres tételek állapota"
+                  }
+                },
+                "Property": "Havi összeg"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Rendszeres tételek – automatikusan felismerve'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'min. 3 terhelés ~havi vagy ~éves ütemben (Előfizetések kategóriában kis csúszás is belefér)'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Rendszeres tételek állapota"
+                        }
+                      },
+                      "Property": "Állapot színe"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "Rendszeres tételek állapota.Állapot"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "176.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Rendszeres tételek állapota.Tétel"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "62.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Rendszeres tételek állapota.Típus"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "70.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Rendszeres tételek állapota.Gyakoriság"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "52.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Rendszeres tételek állapota.Bank"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "72.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Rendszeres tételek állapota.Havi összeg"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "140.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Rendszeres tételek állapota.Változás"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "74.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Rendszeres tételek állapota.Következő terhelés"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "66.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Rendszeres tételek állapota.Állapot"
+          }
+        }
+      ]
+    }
+  }
+}

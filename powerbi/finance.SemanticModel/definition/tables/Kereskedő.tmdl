@@ -1,0 +1,74 @@
+table 'Kereskedő'
+	lineageTag: 7b443d0c-f457-593d-a897-cde9a21e3bd4
+
+	column merchant_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 0c53c7da-ef87-5074-8c1f-69722dc1cb6b
+		sourceColumn: merchant_key
+
+	column merchant_natural_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: b63636a4-af06-520c-bba7-98de0627b243
+		sourceColumn: merchant_natural_key
+
+	column 'Kereskedő neve'
+		dataType: string
+		summarizeBy: none
+		lineageTag: bb5ff682-b3cb-5e51-a03e-90b06932a2b5
+		sourceColumn: merchant_name
+
+	column 'Fő kategória'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 6e8130d6-516d-51e2-a29e-33e22a9b6d53
+		sourceColumn: main_category
+
+	column transaction_count
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 1232e411-a7ec-5732-b5a6-9cec13df2d4b
+		sourceColumn: transaction_count
+
+	column first_seen
+		dataType: dateTime
+		isHidden
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 9da5f04c-e36e-5689-9558-3cbdd657e170
+		sourceColumn: first_seen
+
+	column last_seen
+		dataType: dateTime
+		isHidden
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 792e21d4-f79f-552a-aece-a4a8a6e37f46
+		sourceColumn: last_seen
+
+	column 'Van rendszeres tétele'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 8b5a7d40-cfe7-5ac5-addc-b0ddf602c3f3
+		sourceColumn: has_recurring_series
+
+	column Kereskedő = 'Kereskedő'[Kereskedő neve] & IF('Kereskedő'[Van rendszeres tétele], " ↻")
+		dataType: string
+		summarizeBy: none
+		lineageTag: 8a64be7c-900a-51e0-9cdb-78f7fcce27f7
+
+	partition 'Kereskedő' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="dwh", Item="dim_merchant"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

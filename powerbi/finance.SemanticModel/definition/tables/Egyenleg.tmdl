@@ -1,0 +1,83 @@
+table Egyenleg
+	lineageTag: e675f23d-9fd3-5789-9ace-07ac4413cbc6
+
+	measure 'Teljes egyenleg' =
+			VAR lastDay = MAX('Egyenleg'[balance_date])
+			RETURN CALCULATE(SUM('Egyenleg'[balance_huf]), 'Egyenleg'[balance_date] = lastDay)
+		formatString: #,0 "Ft"
+		lineageTag: 3403027f-2a37-5c32-bbf8-ee0b3652ad0c
+
+	column account_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: b736ffb1-8595-5ad4-ab51-f258d07c8523
+		sourceColumn: account_key
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 336a0e8d-be67-5491-88be-c65bead59d9c
+		sourceColumn: user_key
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 96af67ca-2a51-5b02-8709-2551f11ee62c
+		sourceColumn: date_key
+
+	column balance_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 33635cb1-d799-5f6e-8a1d-f4d962522ccf
+		sourceColumn: balance_date
+
+	column bank
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 27150a3b-2659-500c-87a9-f89ce72cab5d
+		sourceColumn: bank
+
+	column Deviza
+		dataType: string
+		summarizeBy: none
+		lineageTag: ca7476e0-2705-55fd-b97d-92e0031c0a93
+		sourceColumn: currency
+
+	column 'Egyenleg (eredeti deviza)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		lineageTag: f8f4a20c-b75c-5d71-9ef4-5505cd15654d
+		sourceColumn: balance_original
+
+	column balance_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 4ce5a50d-f9e4-58a1-94e6-100ce3f2a165
+		sourceColumn: balance_huf
+
+	column 'Ismert egyenlegből'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: f61d3e77-1435-5c85-8ba5-d3c6bdadff1d
+		sourceColumn: is_anchored
+
+	partition Egyenleg = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="mart", Item="mart_consolidated_balance"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

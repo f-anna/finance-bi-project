@@ -1,0 +1,23 @@
+table Időbontás
+	lineageTag: 8734a4ce-00d8-5d6f-9e1c-f327944ae28c
+
+	column Időbontás
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sortByColumn: Sorrend
+		lineageTag: 42b3e3dc-6550-5099-a674-3c2343cf357e
+		sourceColumn: [Időbontás]
+
+	column Sorrend
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		lineageTag: 0c336ca9-80fc-5270-a1f3-6856c6c0f257
+		sourceColumn: [Sorrend]
+
+	partition Időbontás = calculated
+		mode: import
+		source = DATATABLE("Időbontás", STRING, "Sorrend", INTEGER, {{"Hónap", 1}, {"Hét", 2}, {"Nap", 3}})

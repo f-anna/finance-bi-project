@@ -1,0 +1,79 @@
+table 'Rendszeres tétel'
+	lineageTag: de9afc4e-270b-54ff-976a-3edbd6f93c5f
+
+	column recurring_series_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 6f5d1ae3-a20e-521a-bfb8-81f53d0a25ca
+		sourceColumn: recurring_series_key
+
+	column recurring_series_id
+		dataType: string
+		summarizeBy: none
+		lineageTag: be6f3566-61f8-5991-9b34-35a604b2dc28
+		sourceColumn: recurring_series_id
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: b5f610f8-c5f3-53b1-a573-78e13ad21bcf
+		sourceColumn: user_key
+
+	column merchant_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: d2bc4fdd-cf81-5e5d-a835-5fd7fa35a188
+		sourceColumn: merchant_key
+
+	column 'Rendszeres tétel'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 2f4f04d6-5984-5209-b875-5666a3c531ed
+		sourceColumn: series_name
+
+	column series_type
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: c23770b3-8ed0-5d2a-998d-3c5af71850bb
+		sourceColumn: series_type
+
+	column 'Tétel típusa'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 56d54c86-796b-5637-a0d6-42bc2c9f45ae
+		sourceColumn: series_type_label
+
+	column cadence
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: ff76da63-0216-5115-9670-8df49f5f4080
+		sourceColumn: cadence
+
+	column 'Gyakoriság'
+		dataType: string
+		summarizeBy: none
+		lineageTag: ae85a4d9-9707-5479-a551-e4552d0417ed
+		sourceColumn: cadence_label
+
+	column category
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 238bc042-71db-5b2d-aa4d-ba24b933a656
+		sourceColumn: category
+
+	partition 'Rendszeres tétel' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="dwh", Item="dim_recurring_series"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

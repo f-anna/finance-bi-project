@@ -1,0 +1,269 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "kiadas_v07",
+  "position": {
+    "x": 16,
+    "y": 76,
+    "z": 6000,
+    "width": 820,
+    "height": 300,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "columnChart",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dátum"
+                        }
+                      },
+                      "Hierarchy": "Naptár"
+                    }
+                  },
+                  "Level": "Év"
+                }
+              },
+              "queryRef": "Dátum.Naptár.Év",
+              "nativeQueryRef": "Naptár Év"
+            },
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dátum"
+                        }
+                      },
+                      "Hierarchy": "Naptár"
+                    }
+                  },
+                  "Level": "Negyedév"
+                }
+              },
+              "queryRef": "Dátum.Naptár.Negyedév",
+              "nativeQueryRef": "Naptár Negyedév"
+            },
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dátum"
+                        }
+                      },
+                      "Hierarchy": "Naptár"
+                    }
+                  },
+                  "Level": "Hónap"
+                }
+              },
+              "queryRef": "Dátum.Naptár.Hónap",
+              "nativeQueryRef": "Naptár Hónap",
+              "active": true
+            },
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dátum"
+                        }
+                      },
+                      "Hierarchy": "Naptár"
+                    }
+                  },
+                  "Level": "Nap"
+                }
+              },
+              "queryRef": "Dátum.Naptár.Nap",
+              "nativeQueryRef": "Naptár Nap"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tranzakciók"
+                    }
+                  },
+                  "Property": "Kiadás"
+                }
+              },
+              "queryRef": "Tranzakciók.Kiadás",
+              "nativeQueryRef": "Kiadás"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tranzakciók"
+                    }
+                  },
+                  "Property": "Költéstípus"
+                }
+              },
+              "queryRef": "Tranzakciók.Költéstípus",
+              "nativeQueryRef": "Költéstípus"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Havi kiadás – fix és változó'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'↑ / ↓ nyilak a fejlécben: váltás év › negyedév › hónap › nap között · ↓ + kattintás egy oszlopon: annak részletei'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scalar'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8.0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0.0D"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1.0D"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8.0D"
+                }
+              }
+            },
+            "gridlineShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

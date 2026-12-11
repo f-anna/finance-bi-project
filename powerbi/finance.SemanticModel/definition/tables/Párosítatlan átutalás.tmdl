@@ -1,0 +1,85 @@
+table 'Párosítatlan átutalás'
+	lineageTag: adc948c2-c59e-590e-8c72-a23cd4970d05
+
+	measure 'Párosítatlan tételek' = COUNTROWS('Párosítatlan átutalás')
+		formatString: 0
+		lineageTag: d95e9020-4d9f-5e6c-8a82-dcc76499e4ba
+
+	column transaction_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: dd55cd44-d55f-5cc3-afa4-5d8d3b64a15e
+		sourceColumn: transaction_key
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 30ceed37-95e4-55aa-85d5-81690cab5137
+		sourceColumn: user_key
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 26547abf-5a1c-5c55-82c7-a71389817469
+		sourceColumn: date_key
+
+	column account_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 8d307415-be38-50b7-9ea0-0c8ae519fa7a
+		sourceColumn: account_key
+
+	column 'Időpont'
+		dataType: dateTime
+		formatString: yyyy.mm.dd hh:mm
+		summarizeBy: none
+		lineageTag: 1ba374b8-555e-5e97-ab0b-182e4d14833d
+		sourceColumn: transaction_at
+
+	column Bank
+		dataType: string
+		summarizeBy: none
+		lineageTag: b3440696-6f46-5d20-a8ee-634f56abc25c
+		sourceColumn: bank
+
+	column 'Összeg (Ft)'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: b5c926a4-e3cd-55bd-9c1c-480aa4ad1cc0
+		sourceColumn: amount_huf
+
+	column Partner
+		dataType: string
+		summarizeBy: none
+		lineageTag: 2ec781ee-964b-5d25-90e2-fc850306a861
+		sourceColumn: raw_counterparty
+
+	column match_rule
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 19411754-7095-5f0f-9a7b-ad3a654fb585
+		sourceColumn: match_rule
+
+	column Ok
+		dataType: string
+		summarizeBy: none
+		lineageTag: 94504b33-c6c0-5d68-bb50-7241eabbb878
+		sourceColumn: reason
+
+	partition 'Párosítatlan átutalás' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="mart", Item="mart_unmatched_transfers"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

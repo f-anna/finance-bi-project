@@ -1,0 +1,214 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "elorejelzes_v10",
+  "position": {
+    "x": 728,
+    "y": 202,
+    "z": 9000,
+    "width": 536,
+    "height": 300,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Kategória"
+                    }
+                  },
+                  "Property": "Kategóriacsoport"
+                }
+              },
+              "queryRef": "Kategória.Kategóriacsoport",
+              "nativeQueryRef": "Kategóriacsoport",
+              "displayName": "Kategória"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Költségkeret"
+                    }
+                  },
+                  "Property": "Keret (aktuális hónap)"
+                }
+              },
+              "queryRef": "Költségkeret.Keret (aktuális hónap)",
+              "nativeQueryRef": "Keret (aktuális hónap)",
+              "displayName": "Keret"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Előrejelzés"
+                    }
+                  },
+                  "Property": "Eddig elköltve (hónap)"
+                }
+              },
+              "queryRef": "Előrejelzés.Eddig elköltve (hónap)",
+              "nativeQueryRef": "Eddig elköltve (hónap)",
+              "displayName": "Eddig"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Előrejelzés"
+                    }
+                  },
+                  "Property": "Előrejelzés (run-rate)"
+                }
+              },
+              "queryRef": "Előrejelzés.Előrejelzés (run-rate)",
+              "nativeQueryRef": "Előrejelzés (run-rate)",
+              "displayName": "Run-rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Előrejelzés"
+                    }
+                  },
+                  "Property": "Előrejelzés (ML)"
+                }
+              },
+              "queryRef": "Előrejelzés.Előrejelzés (ML)",
+              "nativeQueryRef": "Előrejelzés (ML)",
+              "displayName": "ML"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Költségkeret"
+                    }
+                  },
+                  "Property": "Keret státusz"
+                }
+              },
+              "queryRef": "Költségkeret.Keret státusz",
+              "nativeQueryRef": "Keret státusz",
+              "displayName": "Státusz"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Előrejelzés"
+                  }
+                },
+                "Property": "Előrejelzés (run-rate)"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Keret vs. előrejelzés kategóriánként'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Határon: ±5% a kerethez képest (run-rate szerint)'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Költségkeret"
+                        }
+                      },
+                      "Property": "Keret státusz színe"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "Költségkeret.Keret státusz"
+          }
+        }
+      ]
+    }
+  }
+}

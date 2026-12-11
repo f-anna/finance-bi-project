@@ -1,0 +1,53 @@
+table 'Felhasználó'
+	lineageTag: e483ea3c-ea3a-5e81-acbf-c4e27eaaa036
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: b2141e62-2972-5ec5-b86d-898f1c78f57a
+		sourceColumn: user_key
+
+	column user_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: aebca098-7619-50b0-a56e-120db3b386e7
+		sourceColumn: user_id
+
+	column 'Felhasználó'
+		dataType: string
+		summarizeBy: none
+		lineageTag: da528677-526d-5197-8061-1204e70419a1
+		sourceColumn: display_name
+
+	column is_synthetic
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		lineageTag: 0114fd07-6e80-5efe-8a96-0dd68c0deba3
+		sourceColumn: is_synthetic
+
+	column 'Adatforrás'
+		dataType: string
+		summarizeBy: none
+		lineageTag: abf03c29-5ecb-50ee-93ba-4c41cc90c4aa
+		sourceColumn: data_origin
+
+	column description
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 6821461e-e1c2-5bd9-867c-c19b163ee0ce
+		sourceColumn: description
+
+	partition 'Felhasználó' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="dwh", Item="dim_user"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

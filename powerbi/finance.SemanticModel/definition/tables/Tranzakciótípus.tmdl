@@ -1,0 +1,39 @@
+table 'Tranzakciótípus'
+	lineageTag: 6943efaa-ee2e-52b3-bf2a-3c39ede9d01e
+
+	column transaction_type_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: b085e460-e677-5313-8982-76938a59b5e3
+		sourceColumn: transaction_type_key
+
+	column transaction_type
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: bd1994df-65d7-5793-85d9-c7f1432c4e0c
+		sourceColumn: transaction_type
+
+	column 'Tranzakciótípus'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 54b97803-385f-57cb-b74a-8a8b6ea5df22
+		sourceColumn: label
+
+	column 'Típuscsoport'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 57fc8ff4-1ffa-5762-ab50-d2c8b4c3496d
+		sourceColumn: type_group
+
+	partition 'Tranzakciótípus' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="dwh", Item="dim_transaction_type"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

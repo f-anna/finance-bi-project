@@ -1,0 +1,64 @@
+table 'Árfolyam'
+	lineageTag: f85d9f7e-ca21-5994-b84c-c3ee9e75acc6
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 98dff35a-8c74-5b3e-8a93-8367e90c09a3
+		sourceColumn: date_key
+
+	column rate_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: bf75dd2b-0c57-5d1d-9b8f-8efc89e84031
+		sourceColumn: rate_date
+
+	column currency_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 25a4f358-eea8-538c-a4d8-72854d9ff948
+		sourceColumn: currency_key
+
+	column Deviza
+		dataType: string
+		summarizeBy: none
+		lineageTag: a45669f4-647a-506a-8763-9d2d1fbd7c7c
+		sourceColumn: currency
+
+	column rate_per_unit
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		lineageTag: 19c67bcb-996e-5190-980d-c57deccca485
+		sourceColumn: rate_per_unit
+
+	column published_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: a5d659bd-0762-5de7-b224-99722f374b83
+		sourceColumn: published_date
+
+	column 'Kitöltött nap'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 18cd73bd-acb3-5b13-9da7-185e4c56ecf3
+		sourceColumn: is_filled
+
+	partition 'Árfolyam' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="dwh", Item="fact_fx_rate"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

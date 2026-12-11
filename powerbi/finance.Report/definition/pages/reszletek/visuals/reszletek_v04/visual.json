@@ -1,0 +1,195 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "reszletek_v04",
+  "position": {
+    "x": 16,
+    "y": 58,
+    "z": 3000,
+    "width": 1248,
+    "height": 654,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tranzakciók"
+                    }
+                  },
+                  "Property": "Időpont"
+                }
+              },
+              "queryRef": "Tranzakciók.Időpont",
+              "nativeQueryRef": "Időpont"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Számla"
+                    }
+                  },
+                  "Property": "Számla"
+                }
+              },
+              "queryRef": "Számla.Számla",
+              "nativeQueryRef": "Számla"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Kereskedő"
+                    }
+                  },
+                  "Property": "Kereskedő"
+                }
+              },
+              "queryRef": "Kereskedő.Kereskedő",
+              "nativeQueryRef": "Kereskedő"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Kategória"
+                    }
+                  },
+                  "Property": "Kategória"
+                }
+              },
+              "queryRef": "Kategória.Kategória",
+              "nativeQueryRef": "Kategória"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tranzakciók"
+                    }
+                  },
+                  "Property": "Összeg (Ft)"
+                }
+              },
+              "queryRef": "Tranzakciók.Összeg (Ft)",
+              "nativeQueryRef": "Összeg (Ft)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tranzakciók"
+                    }
+                  },
+                  "Property": "Összeg (eredeti deviza)"
+                }
+              },
+              "queryRef": "Tranzakciók.Összeg (eredeti deviza)",
+              "nativeQueryRef": "Összeg (eredeti deviza)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Deviza"
+                    }
+                  },
+                  "Property": "Deviza"
+                }
+              },
+              "queryRef": "Deviza.Deviza",
+              "nativeQueryRef": "Deviza"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tranzakciók"
+                    }
+                  },
+                  "Property": "Költéstípus"
+                }
+              },
+              "queryRef": "Tranzakciók.Költéstípus",
+              "nativeQueryRef": "Költéstípus"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tranzakciók"
+                    }
+                  },
+                  "Property": "Eredeti partner"
+                }
+              },
+              "queryRef": "Tranzakciók.Eredeti partner",
+              "nativeQueryRef": "Eredeti partner"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tranzakciók"
+                    }
+                  },
+                  "Property": "Közlemény"
+                }
+              },
+              "queryRef": "Tranzakciók.Közlemény",
+              "nativeQueryRef": "Közlemény"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tranzakciók"
+                    }
+                  },
+                  "Property": "Kategória forrása"
+                }
+              },
+              "queryRef": "Tranzakciók.Kategória forrása",
+              "nativeQueryRef": "Kategória forrása"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Tranzakciók"
+                  }
+                },
+                "Property": "Időpont"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    }
+  }
+}

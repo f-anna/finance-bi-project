@@ -316,6 +316,12 @@ finance-bi-project/
     - A lasting step up is a price rise; a single outlier is not.
     - A ±8% band absorbs FX drift on USD/EUR-priced services paid in HUF (e.g. ChatGPT).
   - Applies the `recurring_overrides` seed (e.g. exclude a weekly grocery shop).
+  - **Update (2026-12-11):** as built, a monthly series needs ≥ 80% of its gaps within ±5 days of the median gap;
+    for merchants in the *Előfizetések* category ≥ 60% (the category is a supporting signal: a subscription whose
+    charge date slips now and then is still found, but the category alone never makes a series).
+    `int_recurring_overrides` merges the seed with `FINBI_RECURRING_OVERRIDES` (`.env`, real accounts, not in git):
+    *exclude* a counterparty, or *include* one the data cannot show yet (one charge of a yearly plan) with its
+    cadence, a known status (active / cancelled) and the next charge (date, amount).
 - **`int_revolut_exchanges`.** Pair the two legs of each `Átváltás` on an identical start datetime, giving the effective rate (fee included).
 - **`stg_fx_rates`:** compute `rate_per_unit = rate / unit`.
 - **`stg_cpi`:** build a chained index level (base = latest month = 100) from the month-over-month indices.
@@ -372,6 +378,15 @@ finance-bi-project/
     synthetic users (`seeds/budgets.csv`, per category group, from 2026-01).
   - Run order until Dagster (step 8): dbt build excluding `mart_forecast_comparison+` → `python -m finbi.forecast`
     → dbt build of `mart_forecast_comparison+`.
+- **Update (2026-12-11, during step 9):** 17 marts.
+  - Added `mart_household_transfers`: one row per matched transfer between household members (sender → receiver,
+    amount, memo), for the Háztartás page.
+  - `mart_recurring_series` / `mart_recurring_calendar` apply the manual rules: a cancelled item is never expected,
+    a known next charge replaces the "same day as last time" guess and a known higher price counts as a price rise;
+    with one charge only, the interval is the cadence's (1 month / 1 year). Status order: cancelled → price rise →
+    new → active.
+  - `mart_household_cost_share` is no longer used by the report (the Háztartás page computes the shares from
+    `fact_transaction`, so any period and grain works).
 
 - **`mart_monthly_kpi`.** Per user × account × month, plus a household-grain version `mart_household_monthly_kpi`:
   - nominal and real income and expense;
@@ -414,6 +429,10 @@ source freshness 5/5.
   reconstructed Erste balance never below −10,000 Ft (warn); plus the earlier reconciliation tests
   (fact = stage, KPI = fact, pairs balance and are two-sided, internal moves are never income or spending).
 - **Deviation:** the "cancellation" case is tested via the mart status rather than a unit test (it depends on the as-of date).
+- **Update (2026-12-11):** pytest 34; dbt 43 models, 214 data tests, 4 unit tests. The recurring unit test also
+  covers a subscription with two slipped charge dates (found in *Előfizetések*, not in another category) and a
+  single yearly charge (recurring only when an include rule names it). `mart_household_transfers` has its own
+  tests (unique pair, valid household and date, positive amount).
 - Note: dbt unit tests compare values as text, so expected numbers are written in Postgres' format (`-5000.00`).
 
 - **pytest** (`tests/`), with fixture files:
@@ -458,6 +477,7 @@ materializations, 199 asset checks green); `dagster dev` shows 55 assets, the se
 - **Tests:** `tests/test_orchestration.py`: the graph wiring, the layer groups, dbt tests as asset checks, the jobs and
   schedules, and the sensor (a new file → a run request, same file → same run key). It caught a wrong column name.
 - `DAGSTER_HOME` in `.env` (absolute path to `.dagster/`, git-ignored) keeps the run history.
+- **Update (2026-12-11):** with the two new dbt models the definitions hold 57 assets and 208 asset checks.
 
 - **Assets.**
   - The Python assets are `raw_erste_transactions`, `raw_revolut_transactions`, `raw_mnb_rates` and `raw_ksh_cpi`.
@@ -472,6 +492,41 @@ materializations, 199 asset checks green); `dagster dev` shows 55 assets, the se
 - **Done when:** `uv run dagster dev` shows the asset graph, and materializing everything succeeds.
 
 ### 9. Power BI reports (`powerbi/finance.pbip`)
+**Status: done (2026-12-11).** PBIP project: TMDL semantic model (24 tables, 37 relationships, 105 DAX measures)
++ PBIR report (6 pages + 1 hidden drill-through page, 79 visuals), custom theme. All report JSON validates against
+Microsoft's published schemas; every page was refreshed with real + synthetic data in Power BI Desktop 2.160 and
+checked on screen, and the key measures were checked with DAX queries against SQL totals.
+- **Model:** Hungarian table/column names, keys hidden, `Dátum` marked as date table with the *Naptár* hierarchy
+  (év → negyedév → hónap → nap) and *Kategóriák* (csoport → kategória). Disconnected helper tables drive the
+  switches: `Értékmód` (Névérték / Reálérték), `Összevetés` (previous year / previous period of the same length,
+  capped at the last data day), `Időbontás` (Hónap / Hét / Nap: the period total on the period's first day, so the
+  time axis stays continuous). `Egymás közti átutalás` → `Felhasználó` has an active sender and an inactive
+  receiver relationship (`USERELATIONSHIP` in the *Kapott* measure).
+- **Pages:** as listed in the README.
+  - **Áttekintő:** 5 KPI cards with the comparison line (± %, savings rate in percentage points), spending
+    nominal vs real by month / week / day, balance per account, top categories.
+  - **Kiadáselemzés:** fixed / variable columns with drill-down, donut + full category list (group → category),
+    weekday × category heatmap, top merchants; drill-through to *Tranzakció részletek* (merchant, category).
+  - **Pénzmozgás:** top-up total and matching rate, Revolut's share of spending, hidden FX cost; income by source
+    and spending by category group split by bank; monthly top-ups; exchange table vs MNB.
+  - **Tervezés:** month to date, run-rate and ML forecast, budget with per-group status (✓ / ▲ / ●); cumulative
+    line (this month, last month, 12-month average, both forecasts, budget); recurring charges due; MAPE per
+    backtest month (does not filter the other visuals: those are about the current month).
+  - **Rendszeres kiadások:** fixed monthly cost, its share of spending, annual subscription cost, warnings;
+    table with status colours (Aktív / Új / Áremelés / Megszűnt) and the change text; changes table.
+  - **Háztartás:** shared-household slicer (households with ≥ 2 members), shared spending, money between the
+    members (count and amount per direction), who pays which share, and the fifty-fifty settlement
+    (spending + transfers sent − received, compared with the average); time charts by month / week / day.
+- **Deviations from the plan below:**
+  - No Sankey: income by source and spending by category are stacked bars split by bank (no custom visual to
+    install; the same flows are readable).
+  - No decomposition tree and no category → merchant matrix; instead the donut with drill-down, the full category
+    list and the top merchants table, with drill-through to the transactions.
+  - Household: a separate *Háztartás* page instead of a person / household switch on the overview.
+  - The unmatched-transfer list is not a table on Pénzmozgás: the matching card shows the rate and the number of
+    unmatched items (the full list is `mart_unmatched_transfers`).
+  - No RLS roles and no page-link buttons (the page tabs are used).
+
 - **Connection.** Import mode, via the PostgreSQL connector with the `powerbi` role. It imports the dwh star and the mart tables.
 - **Data model.** The relationships come from dim_date and the other dims. Mark dim_date as the date table.
 - **DAX measures.** Income, Expense, Net, Savings rate, YoY %, real vs nominal (a field parameter or toggle) and Forecast vs Budget.

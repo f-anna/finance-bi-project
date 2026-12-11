@@ -1,0 +1,23 @@
+table Összevetés
+	lineageTag: d2bc0f0f-1071-586d-a5cc-d8e7fab44bcd
+
+	column Összevetés
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sortByColumn: Sorrend
+		lineageTag: f90da91f-ea6b-5aed-b3fe-ee4edb8308dc
+		sourceColumn: [Összevetés]
+
+	column Sorrend
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		lineageTag: a8de3424-ab67-54ab-b52d-4f9614dc1b93
+		sourceColumn: [Sorrend]
+
+	partition Összevetés = calculated
+		mode: import
+		source = DATATABLE("Összevetés", STRING, "Sorrend", INTEGER, {{"Előző év", 1}, {"Előző időszak", 2}})

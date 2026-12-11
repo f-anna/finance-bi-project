@@ -1,0 +1,46 @@
+table 'Háztartás'
+	lineageTag: 52cea85e-287e-5bed-a0be-841eb818d37e
+
+	column household_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: a6d187f3-bdae-59a1-b2d4-7522721abd5c
+		sourceColumn: household_key
+
+	column household_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: d19b2317-5249-557f-83bd-f5734d752a91
+		sourceColumn: household_id
+
+	column 'Háztartás'
+		dataType: string
+		summarizeBy: none
+		lineageTag: ecebb4d4-ffd9-5f97-9a6c-c60f4c377245
+		sourceColumn: household_name
+
+	column 'Tagok száma'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 3a86f8a9-ea57-5841-aef8-180caff7709e
+		sourceColumn: member_count
+
+	column 'Közös háztartás'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 01fa8183-aca3-57ac-a3b6-005241f54746
+		sourceColumn: is_shared
+
+	partition 'Háztartás' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="dwh", Item="dim_household"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

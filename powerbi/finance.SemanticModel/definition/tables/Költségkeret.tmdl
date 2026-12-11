@@ -1,0 +1,150 @@
+table 'Költségkeret'
+	lineageTag: 1569fbd8-ed31-5618-9113-60bb68c8f658
+
+	measure Keret = SUM('Költségkeret'[monthly_budget_huf])
+		formatString: #,0 "Ft"
+		lineageTag: 6bf4ed8f-bc69-5173-b33d-4067ba38d353
+
+	measure 'Várható vagy tényleges költés' = SUM('Költségkeret'[expected_total_huf])
+		formatString: #,0 "Ft"
+		lineageTag: 1743023f-6686-588b-be12-6f06927b96cd
+
+	measure 'Keret eltérés' = DIVIDE([Várható vagy tényleges költés] - [Keret], [Keret])
+		formatString: 0.0%
+		lineageTag: c7d9e9f7-50c2-5e67-a35f-5f6e1275a6a9
+
+	measure 'Túllépett keretek' = CALCULATE(COUNTROWS('Költségkeret'), 'Költségkeret'[Túllépés] = TRUE())
+		formatString: 0
+		lineageTag: 0ee8891a-2eb4-5872-a3cb-4d2553c848e9
+
+	measure 'Keret (aktuális hónap)' =
+			CALCULATE([Keret], 'Költségkeret'[Aktuális hónap] = TRUE(), REMOVEFILTERS('Dátum'),
+			    TREATAS(VALUES('Kategória'[Kategóriacsoport]), 'Költségkeret'[Kategóriacsoport]))
+		formatString: #,0 "Ft"
+		lineageTag: 22098304-e466-5a9b-acf0-cc1ab68aea49
+
+	measure 'Keret (vonal)' = IF(MAX('Dátum'[Nap]) <= DAY(EOMONTH([Utolsó adatnap], 0)), [Keret (aktuális hónap)])
+		formatString: #,0 "Ft"
+		lineageTag: 421468c0-e790-5c8f-aa02-db542c103438
+
+	measure 'Keret státusz' =
+			VAR k = [Keret (aktuális hónap)]
+			VAR f = [Előrejelzés (run-rate)]
+			RETURN IF(NOT ISBLANK(k), IF(f > k * 1.05, "● Túllépés", IF(f > k * 0.95, "▲ Határon", "✓ Rendben")))
+		lineageTag: 8a7000f6-c7b6-5479-8118-ac5f559bece2
+
+	measure 'Keret státusz színe' =
+			VAR k = [Keret (aktuális hónap)]
+			VAR f = [Előrejelzés (run-rate)]
+			RETURN IF(f > k * 1.05, "#b3261e", IF(f > k * 0.95, "#8a5a00", "#006c10"))
+		lineageTag: b9e458a3-c5ff-55f5-9f09-9674104efe79
+
+	measure 'Felirat: keret' =
+			VAR k = [Keret (aktuális hónap)]
+			VAR f = [Előrejelzés (run-rate)]
+			RETURN IF(ISBLANK(k), "nincs megadott keret (seeds/budgets.csv)",
+			    [Keret státusz] & ": run-rate szerint " & FORMAT(f - k, "+#,0;-#,0") & " Ft")
+		lineageTag: 921bccdd-36eb-526d-8b6a-514aad17af24
+
+	measure 'Várható költés (aktuális hónap)' = CALCULATE([Várható vagy tényleges költés], 'Költségkeret'[Aktuális hónap] = TRUE())
+		formatString: #,0 "Ft"
+		lineageTag: 7c77a502-c71e-5eb5-9259-b7fe6f9480ac
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 06bf586f-223e-51a1-9fa9-aa6ff13fc861
+		sourceColumn: user_key
+
+	column 'Kategóriacsoport'
+		dataType: string
+		summarizeBy: none
+		lineageTag: cfbaf21d-d0de-50fd-8a21-140fa0b342f7
+		sourceColumn: category_group
+
+	column 'Hónap'
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 52b9a136-a9ed-5e8e-be87-dffbe74497a7
+		sourceColumn: month_start
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: bbf74224-8e6f-50ba-87ad-7185472da190
+		sourceColumn: month_date_key
+
+	column 'Aktuális hónap'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 30634278-32ab-527a-845c-8b9bd5564895
+		sourceColumn: is_current_month
+
+	column monthly_budget_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 7f029a60-098d-574b-9492-f3f9716cc79c
+		sourceColumn: monthly_budget_huf
+
+	column actual_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: c61d825c-3911-55ac-908b-b69653c96b81
+		sourceColumn: actual_huf
+
+	column forecast_runrate_huf
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		lineageTag: 64ceae78-2c4d-5431-903f-5807de8212a3
+		sourceColumn: forecast_runrate_huf
+
+	column forecast_ml_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: e9c6896c-9107-54a2-bc19-70b02e69621b
+		sourceColumn: forecast_ml_huf
+
+	column expected_total_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 72a63c54-f1f0-5628-8bd0-e76eeee32a2f
+		sourceColumn: expected_total_huf
+
+	column budget_variance_pct
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: e18bd467-2e16-5584-9bb0-a9568bd953ec
+		sourceColumn: budget_variance_pct
+
+	column 'Túllépés'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 9384be3a-69e2-59c5-87f4-0f62ea856c4f
+		sourceColumn: is_over_budget
+
+	partition 'Költségkeret' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="mart", Item="mart_budget_vs_actual"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,65 @@
+table 'Pénzáramlás'
+	lineageTag: 2b8d6f94-7119-56e2-b6d8-b0153807cbfd
+
+	measure 'Áramló összeg' = SUM('Pénzáramlás'[amount_huf])
+		formatString: #,0 "Ft"
+		lineageTag: fb26785f-41eb-51c4-98ab-4d992b4cf697
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: c5b75cfe-98c4-51e1-91e8-af7190bad06b
+		sourceColumn: user_key
+
+	column 'Hónap'
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 6515fa7d-8c28-599b-b96b-9d3b37109abc
+		sourceColumn: month_start
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 6dc55637-0a30-5c28-b3d5-abc63d2d4bfe
+		sourceColumn: month_date_key
+
+	column 'Áramlás típusa'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 570fb8ae-f0cf-558a-b474-0bddd4dabd05
+		sourceColumn: flow_type
+
+	column Honnan
+		dataType: string
+		summarizeBy: none
+		lineageTag: a742862d-cf20-51f6-8536-047cea7923cf
+		sourceColumn: source_node
+
+	column 'Hová'
+		dataType: string
+		summarizeBy: none
+		lineageTag: c66f1152-a75c-5469-bb2f-8b424b4e4dbe
+		sourceColumn: target_node
+
+	column amount_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: b77ef8a1-6d29-53bf-9f21-41bbc4ef2434
+		sourceColumn: amount_huf
+
+	partition 'Pénzáramlás' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="mart", Item="mart_money_flow"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

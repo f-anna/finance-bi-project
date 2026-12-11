@@ -1,0 +1,80 @@
+table 'Számla'
+	lineageTag: e43cd102-8c92-5002-a9e6-5c897099363e
+
+	column account_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 6e90cf4d-751b-5c48-989c-de39aacaab1b
+		sourceColumn: account_key
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 7512c9a6-2ea8-51a4-8674-9579e3a14eca
+		sourceColumn: user_key
+
+	column 'Bank kódja'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 1b85e830-ceab-5236-8b44-e3c382341bbe
+		sourceColumn: bank
+
+	column Bank
+		dataType: string
+		summarizeBy: none
+		lineageTag: ad705839-04f5-557a-9b90-a7099003c691
+		sourceColumn: bank_name
+
+	column 'Számla'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 32caef49-cc27-59e8-bd29-0d778a025dfc
+		sourceColumn: account_label
+
+	column 'Termék'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 6a217245-f5b8-5f2c-b1d7-a31702790f94
+		sourceColumn: product
+
+	column 'Számlatípus'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 7183aac5-7ec1-52fe-ab32-40df828f37ea
+		sourceColumn: account_type
+
+	column 'Számla devizája'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 793f1381-249f-51c3-9354-b72755353cfa
+		sourceColumn: currency
+
+	column first_transaction_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 8e911af8-4f21-5ba6-bc38-4b8a914d1b9f
+		sourceColumn: first_transaction_date
+
+	column last_transaction_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 7dfa5368-5528-5708-a760-e3b66d7ba77c
+		sourceColumn: last_transaction_date
+
+	partition 'Számla' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="dwh", Item="dim_account"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table
