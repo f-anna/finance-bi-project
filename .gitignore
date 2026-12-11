@@ -37,3 +37,4 @@ powerbi/**/.pbi/localSettings.json
 Thumbs.db
 .vscode/
 .idea/
+.tmp_dagster*/

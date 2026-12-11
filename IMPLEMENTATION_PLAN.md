@@ -443,6 +443,22 @@ source freshness 5/5.
   - The reconstructed Erste balance never goes implausibly negative.
 
 ### 8. Orchestration – Dagster (`orchestration/definitions.py`)
+**Status: done (2026-12-11).** `full_pipeline` runs end to end through Dagster (~47 s: 54 asset
+materializations, 199 asset checks green); `dagster dev` shows 55 assets, the sensor and 3 schedules running.
+- **Graph:** `raw/*` (Python, same keys as the dbt sources) → `stage/*`, `dwh/*`, `mart/*` (dbt, grouped by layer)
+  → `ml/forecast_ml` (Python) → forecast marts (dbt).
+- **Deviation:** dbt is two asset definitions, `dbt_core` (excluding `mart_forecast_comparison+`) and
+  `dbt_forecast_marts`, because the Python forecast sits between them. The singular test that checks the ML
+  forecast's coverage now hangs off `mart_forecast_comparison`, so it runs after the Python step (it would have
+  failed on the first new day of data otherwise).
+- **Jobs:** `full_pipeline` (nightly 2:00), `transactions_pipeline` (sensor), `mnb_rates` (weekdays 12:30: raw →
+  `int_fx_daily_filled` → incremental `fact_fx_rate`), `ksh_cpi` (15th, 9:00). MNB ingest retries 3× on failure.
+- **Sensor:** compares the landing files' SHA-256 with `raw.load_log`, so it reacts to new *content* (a re-export
+  too) and the run key (hash of the new files) prevents a second run for the same files.
+- **Tests:** `tests/test_orchestration.py`: the graph wiring, the layer groups, dbt tests as asset checks, the jobs and
+  schedules, and the sensor (a new file → a run request, same file → same run key). It caught a wrong column name.
+- `DAGSTER_HOME` in `.env` (absolute path to `.dagster/`, git-ignored) keeps the run history.
+
 - **Assets.**
   - The Python assets are `raw_erste_transactions`, `raw_revolut_transactions`, `raw_mnb_rates` and `raw_ksh_cpi`.
   - All dbt models load via `@dbt_assets` (dagster-dbt).
