@@ -99,6 +99,25 @@ Erste exports have no balance column, so the daily balance is computed from one 
 and the transactions before and after it. Synthetic users' known balances are in `seeds/account_balance_anchors.csv`;
 set your real ones in `.env` as `FINBI_BALANCE_ANCHORS` (see `.env.example`).
 
+### Orchestration (Dagster)
+
+```powershell
+uv run dagster dev        # UI: http://localhost:3000 – asset graph, runs, dbt tests as asset checks
+uv run dagster job execute -m finbi.orchestration.definitions -j full_pipeline   # one run without the UI
+```
+
+The whole pipeline is one asset graph: `raw/*` (Python ingest) → `stage/*` → `dwh/*` → `mart/*` (dbt) →
+`ml/forecast_ml` (Python) → the forecast marts (dbt). While `dagster dev` runs:
+
+| Trigger | Job | When |
+|---|---|---|
+| sensor `new_bank_export_sensor` | `transactions_pipeline`: new exports → raw → everything downstream | a new or re-exported CSV in `landing/erste` or `landing/revolut` (checked every minute) |
+| schedule | `mnb_rates`: MNB rates → `dwh.fact_fx_rate` (incremental) | weekdays 12:30 |
+| schedule | `ksh_cpi`: load a downloaded KSH file | the 15th, 9:00 |
+| schedule | `full_pipeline`: every source, all models, the forecast | daily 2:00 |
+
+Set `DAGSTER_HOME` in `.env` (see `.env.example`) so the run history survives a restart.
+
 ### Synthetic users
 
 ```powershell
