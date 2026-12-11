@@ -1,0 +1,110 @@
+table 'Előrejelzés pontossága'
+	lineageTag: 87bc4e90-93d2-5f86-b2d3-3f06380fcbc3
+
+	measure 'MAPE (run-rate)' = AVERAGE('Előrejelzés pontossága'[Hiba (run-rate)])
+		formatString: 0.0%
+		lineageTag: 189a937b-09be-52f4-b688-51282bf68cc8
+
+	measure 'MAPE (ML)' = AVERAGE('Előrejelzés pontossága'[Hiba (ML)])
+		formatString: 0.0%
+		lineageTag: d5491157-acb2-5883-8249-2254d8125f40
+
+	measure 'Felirat: MAPE' = "Átlagos hiba: run-rate " & FORMAT([MAPE (run-rate)], "0.0%") & "  ·  ML (ETS) " & FORMAT([MAPE (ML)], "0.0%")
+		lineageTag: 9dae51fa-8725-57b3-b0bf-cce4f7b738e4
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 235098d0-c320-5ce0-a491-be767cd2c070
+		sourceColumn: user_key
+
+	column 'Backtest dátum'
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 46cc8558-a037-595d-bb56-8d5a018eeec8
+		sourceColumn: origin_date
+
+	column 'Backtest hónap'
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 5dc19336-f944-560d-8fe1-f06129bf42c5
+		sourceColumn: month_start
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 6a7a4135-cc53-5d30-85f6-9843570e140a
+		sourceColumn: month_date_key
+
+	column 'Tény'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 5e3937df-f3a0-59a8-ad54-88dcfaab5d0d
+		sourceColumn: actual_month_huf
+
+	column 'Run-rate előrejelzés'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		lineageTag: d06afeea-4e51-5a22-8b61-5523b3c14456
+		sourceColumn: forecast_runrate_huf
+
+	column 'ML előrejelzés'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 1a7902c5-42a5-50eb-9145-1a42aa87e339
+		sourceColumn: forecast_ml_huf
+
+	column 'Hiba (run-rate)'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		lineageTag: 1c9499f7-dbf8-5276-8aa4-5c865af50dd3
+		sourceColumn: ape_runrate
+
+	column 'Hiba (ML)'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		lineageTag: c2385480-0d1c-530e-a2bd-4d37c44711b6
+		sourceColumn: ape_ml
+
+	column mape_runrate
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		lineageTag: cd6c8f36-4d15-54c8-8236-a67bdde94d0d
+		sourceColumn: mape_runrate
+
+	column mape_ml
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 36625818-4d79-5484-9a90-2411428318c4
+		sourceColumn: mape_ml
+
+	column 'Jobb módszer'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 3d8d4b44-a9ad-5a2b-acb4-ab881375ce99
+		sourceColumn: better_method
+
+	partition 'Előrejelzés pontossága' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="mart", Item="mart_forecast_accuracy"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

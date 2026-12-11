@@ -1,0 +1,649 @@
+table 'Tranzakciók'
+	lineageTag: 5119fafa-dbd4-581d-b29a-a67ef32621ed
+
+	measure 'Bevétel' = SUM('Tranzakciók'[income_huf])
+		formatString: #,0 "Ft"
+		displayFolder: 1 Alap
+		lineageTag: 23a2c745-b81d-5af9-81fd-9a96b2b5248b
+
+	measure 'Kiadás' = SUM('Tranzakciók'[spend_huf])
+		formatString: #,0 "Ft"
+		displayFolder: 1 Alap
+		lineageTag: b4852502-f274-5bd3-9ed5-3b9607b3da25
+
+	measure 'Nettó' = [Bevétel] - [Kiadás]
+		formatString: #,0 "Ft"
+		displayFolder: 1 Alap
+		lineageTag: 82990796-f2f7-5e92-a03e-9974ee4e916e
+
+	measure 'Megtakarítási ráta' = DIVIDE([Nettó], [Bevétel])
+		formatString: 0.0%
+		displayFolder: 1 Alap
+		lineageTag: c1f6816d-c07e-594f-95c1-03710462ffca
+
+	measure 'Bevétel (reál)' = SUM('Tranzakciók'[income_huf_real])
+		formatString: #,0 "Ft"
+		displayFolder: 1 Alap
+		lineageTag: 86ffbeaf-e087-55e1-a06b-db2343972711
+
+	measure 'Kiadás (reál)' = SUM('Tranzakciók'[spend_huf_real])
+		formatString: #,0 "Ft"
+		displayFolder: 1 Alap
+		lineageTag: cfb85711-3023-5610-bb33-c223d685df78
+
+	measure 'Nettó (reál)' = [Bevétel (reál)] - [Kiadás (reál)]
+		formatString: #,0 "Ft"
+		displayFolder: 1 Alap
+		lineageTag: cfcfdeba-1983-5e54-b2dc-50d58337d1c5
+
+	measure 'Kiadási tételek száma' = CALCULATE(COUNTROWS('Tranzakciók'), 'Tranzakciók'[Irány] = "expense")
+		formatString: 0
+		displayFolder: 1 Alap
+		lineageTag: 608df4ae-f00f-5361-a917-1b447679b8d7
+
+	measure 'Reál nézet' = SELECTEDVALUE('Értékmód'[Mód], "Névérték") = "Reálérték"
+		displayFolder: 2 Nominális vagy reál
+		lineageTag: afd10a4c-6cfe-5c19-b341-0ec9897bc9d7
+
+	measure 'Bevétel (választott)' = IF([Reál nézet], [Bevétel (reál)], [Bevétel])
+		formatString: #,0 "Ft"
+		displayFolder: 2 Nominális vagy reál
+		lineageTag: f35ae303-15b9-538e-af3b-d670427cacdf
+
+	measure 'Kiadás (választott)' = IF([Reál nézet], [Kiadás (reál)], [Kiadás])
+		formatString: #,0 "Ft"
+		displayFolder: 2 Nominális vagy reál
+		lineageTag: 9e854235-279c-5756-ad5a-88d4402d31dd
+
+	measure 'Nettó (választott)' = [Bevétel (választott)] - [Kiadás (választott)]
+		formatString: #,0 "Ft"
+		displayFolder: 2 Nominális vagy reál
+		lineageTag: 41f4dde2-bc91-50aa-b260-bc7257cbabaf
+
+	measure 'Megtakarítási ráta (választott)' = DIVIDE([Nettó (választott)], [Bevétel (választott)])
+		formatString: 0.0%
+		displayFolder: 2 Nominális vagy reál
+		lineageTag: fc08659f-3500-581a-9b22-a7f626642977
+
+	measure 'Kiadás előző év' = CALCULATE([Kiadás], SAMEPERIODLASTYEAR('Dátum'[Dátum]))
+		formatString: #,0 "Ft"
+		displayFolder: 3 Időbeli összevetés
+		lineageTag: e4fc8837-a3db-543f-b355-1540fad4a714
+
+	measure 'Kiadás YoY %' =
+			VAR py = [Kiadás előző év]
+			RETURN IF(NOT ISBLANK(py), DIVIDE([Kiadás] - py, py))
+		formatString: 0.0%
+		displayFolder: 3 Időbeli összevetés
+		lineageTag: 0113d454-359b-5918-b973-80fcc202f041
+
+	measure 'Kiadás (reál) YoY %' =
+			VAR py = CALCULATE([Kiadás (reál)], SAMEPERIODLASTYEAR('Dátum'[Dátum]))
+			RETURN IF(NOT ISBLANK(py), DIVIDE([Kiadás (reál)] - py, py))
+		formatString: 0.0%
+		displayFolder: 3 Időbeli összevetés
+		lineageTag: 01d43546-6c24-5560-94c0-5a9b544ff49d
+
+	measure 'Bevétel előző év' = CALCULATE([Bevétel], SAMEPERIODLASTYEAR('Dátum'[Dátum]))
+		formatString: #,0 "Ft"
+		displayFolder: 3 Időbeli összevetés
+		lineageTag: fc621082-4907-5c66-a689-73899f76c9ae
+
+	measure 'Bevétel YoY %' =
+			VAR py = [Bevétel előző év]
+			RETURN IF(NOT ISBLANK(py), DIVIDE([Bevétel] - py, py))
+		formatString: 0.0%
+		displayFolder: 3 Időbeli összevetés
+		lineageTag: 8c267c4d-16f1-5f25-b19b-c226c9c36c84
+
+	measure 'Kiadás előző hónap' = CALCULATE([Kiadás], DATEADD('Dátum'[Dátum], -1, MONTH))
+		formatString: #,0 "Ft"
+		displayFolder: 3 Időbeli összevetés
+		lineageTag: 81680f9f-1d60-5ad3-900b-55545e5ca2cb
+
+	measure 'Kiadás MoM %' =
+			VAR pm = [Kiadás előző hónap]
+			RETURN IF(NOT ISBLANK(pm), DIVIDE([Kiadás] - pm, pm))
+		formatString: 0.0%
+		displayFolder: 3 Időbeli összevetés
+		lineageTag: 1a2c9608-a480-51b0-83ba-03e8730b4748
+
+	measure 'Fix kiadás' = CALCULATE([Kiadás], 'Tranzakciók'[Rendszeres] = TRUE())
+		formatString: #,0 "Ft"
+		displayFolder: 4 Fix és változó
+		lineageTag: acac7439-85ef-5a32-a642-c173e47db7fa
+
+	measure 'Változó kiadás' = [Kiadás] - [Fix kiadás]
+		formatString: #,0 "Ft"
+		displayFolder: 4 Fix és változó
+		lineageTag: 8d031299-3898-5458-a8f5-d54696d1fa52
+
+	measure 'Fix kiadás aránya' = DIVIDE([Fix kiadás], [Kiadás])
+		formatString: 0.0%
+		displayFolder: 4 Fix és változó
+		lineageTag: 1aea157a-55a6-50ac-8eb5-dc54d8c5718a
+
+	measure 'Utolsó adatnap' =
+			VAR t = CALCULATE(MAX('Tranzakciók'[Időpont]), REMOVEFILTERS())
+			RETURN DATE(YEAR(t), MONTH(t), DAY(t))
+		formatString: yyyy.mm.dd
+		displayFolder: 5 Napi
+		lineageTag: 2b704615-b92f-5b50-87c2-ca7f54a37eb2
+
+	measure 'Átlagos napi kiadás' =
+			VAR last = [Utolsó adatnap]
+			RETURN DIVIDE([Kiadás], COUNTROWS(FILTER('Dátum', 'Dátum'[Dátum] <= last)))
+		formatString: #,0 "Ft"
+		displayFolder: 5 Napi
+		lineageTag: 2a5d1508-a0c7-56c0-b4a9-b3474a0a9f0b
+
+	measure 'Kumulált kiadás (aktuális hónap)' =
+			VAR last = [Utolsó adatnap]
+			VAR m0 = DATE(YEAR(last), MONTH(last), 1)
+			VAR d = MAX('Dátum'[Nap])
+			RETURN IF(d <= DAY(last),
+			    CALCULATE([Kiadás], REMOVEFILTERS('Dátum'), 'Dátum'[Hónap kezdete] = m0, 'Dátum'[Nap] <= d))
+		formatString: #,0 "Ft"
+		displayFolder: 5 Napi
+		lineageTag: 537bfc51-29dc-597b-8add-a84e4f111689
+
+	measure 'Kumulált kiadás (előző hónap)' =
+			VAR last = [Utolsó adatnap]
+			VAR m1 = EDATE(DATE(YEAR(last), MONTH(last), 1), -1)
+			VAR d = MAX('Dátum'[Nap])
+			RETURN CALCULATE([Kiadás], REMOVEFILTERS('Dátum'), 'Dátum'[Hónap kezdete] = m1, 'Dátum'[Nap] <= d)
+		formatString: #,0 "Ft"
+		displayFolder: 5 Napi
+		lineageTag: 4f24dce9-c691-5be0-94e6-3a8cb45c37e6
+
+	measure 'Kumulált kiadás (12 havi átlag)' =
+			VAR last = [Utolsó adatnap]
+			VAR m0 = DATE(YEAR(last), MONTH(last), 1)
+			VAR d = MAX('Dátum'[Nap])
+			RETURN DIVIDE(
+			    CALCULATE([Kiadás], REMOVEFILTERS('Dátum'),
+			        'Dátum'[Hónap kezdete] >= EDATE(m0, -12), 'Dátum'[Hónap kezdete] < m0, 'Dátum'[Nap] <= d),
+			    12)
+		formatString: #,0 "Ft"
+		displayFolder: 5 Napi
+		lineageTag: d71c05b2-9423-5344-ac1f-071b0032f831
+
+	measure 'Erste → Revolut feltöltés' = CALCULATE(-SUM('Tranzakciók'[Összeg (Ft)]), 'Tranzakciók'[Párosítási szabály] = "revolut_topup", 'Tranzakciók'[bank] = "erste")
+		formatString: #,0 "Ft"
+		displayFolder: 6 Pénzmozgás
+		lineageTag: 0301338e-0122-549d-b2c7-69c6cb69e4de
+
+	measure 'Belső mozgások összege' = CALCULATE(SUMX('Tranzakciók', ABS('Tranzakciók'[Összeg (Ft)])), 'Tranzakciók'[Irány] = "internal") / 2
+		formatString: #,0 "Ft"
+		displayFolder: 6 Pénzmozgás
+		lineageTag: 98998a18-1b78-52b3-af1e-371c0bfd3156
+
+	measure 'Kiadás (időbontás)' =
+			VAR g = SELECTEDVALUE('Időbontás'[Időbontás], "Hónap")
+			VAR d = MAX('Dátum'[Dátum])
+			VAR first = CALCULATE(MIN('Dátum'[Dátum]), ALLSELECTED('Dátum'))
+			VAR p0 = SWITCH(g, "Nap", d, "Hét", d - WEEKDAY(d, 2) + 1, DATE(YEAR(d), MONTH(d), 1))
+			VAR p1 = SWITCH(g, "Nap", d, "Hét", p0 + 6, EOMONTH(d, 0))
+			RETURN IF(d = MAX(p0, first),
+			    CALCULATE([Kiadás], ALLSELECTED('Dátum'), KEEPFILTERS(DATESBETWEEN('Dátum'[Dátum], p0, p1))))
+		formatString: #,0 "Ft"
+		displayFolder: 5 Napi
+		lineageTag: 88e6b981-b02e-538b-a09c-f9d4d93c9c04
+
+	measure 'Kiadás reál (időbontás)' =
+			VAR g = SELECTEDVALUE('Időbontás'[Időbontás], "Hónap")
+			VAR d = MAX('Dátum'[Dátum])
+			VAR first = CALCULATE(MIN('Dátum'[Dátum]), ALLSELECTED('Dátum'))
+			VAR p0 = SWITCH(g, "Nap", d, "Hét", d - WEEKDAY(d, 2) + 1, DATE(YEAR(d), MONTH(d), 1))
+			VAR p1 = SWITCH(g, "Nap", d, "Hét", p0 + 6, EOMONTH(d, 0))
+			RETURN IF(d = MAX(p0, first),
+			    CALCULATE([Kiadás (reál)], ALLSELECTED('Dátum'), KEEPFILTERS(DATESBETWEEN('Dátum'[Dátum], p0, p1))))
+		formatString: #,0 "Ft"
+		displayFolder: 5 Napi
+		lineageTag: 375544f0-b6aa-5b8a-92f2-892f71a4cb8f
+
+	measure 'Kiadás aránya' = DIVIDE([Kiadás (választott)], CALCULATE([Kiadás (választott)], ALLSELECTED('Kategória')))
+		formatString: 0.0%
+		displayFolder: 1 Alap
+		lineageTag: d988ddaf-021d-53e6-9125-1b93e6ae7153
+
+	measure 'Átlagos havi kiadás (12 hó)' =
+			VAR last = [Utolsó adatnap]
+			VAR m0 = DATE(YEAR(last), MONTH(last), 1)
+			RETURN DIVIDE(CALCULATE([Kiadás], REMOVEFILTERS('Dátum'), 'Dátum'[Hónap kezdete] >= EDATE(m0, -12),
+			    'Dátum'[Hónap kezdete] < m0), 12)
+		formatString: #,0 "Ft"
+		displayFolder: 5 Napi
+		lineageTag: ca077224-cc57-5ab9-a71a-8c7a8b2d1599
+
+	measure 'Párosítási arány' =
+			VAR m = CALCULATE(COUNTROWS('Tranzakciók'), 'Tranzakciók'[Irány] = "internal", 'Tranzakciók'[Párosítva] = TRUE())
+			VAR u = COALESCE([Párosítatlan tételek], 0)
+			RETURN DIVIDE(m, m + u)
+		formatString: 0.0%
+		displayFolder: 6 Pénzmozgás
+		lineageTag: be64c122-e555-54cd-8ed6-1e2fd7be5135
+
+	measure 'Revolut részaránya a kiadásból' = DIVIDE(CALCULATE([Kiadás], 'Számla'[Bank] = "Revolut"), [Kiadás])
+		formatString: 0.0%
+		displayFolder: 6 Pénzmozgás
+		lineageTag: e765819c-61e5-5f42-9fd6-44659b203036
+
+	measure 'Felirat: bevétel' = IF([Reál nézet], "Névértéken: " & IF(ABS([Bevétel]) >= 1000000, FORMAT([Bevétel] / 1000000, "0.00") & " M Ft", FORMAT([Bevétel], "#,0") & " Ft"), "Reálértéken: " & IF(ABS([Bevétel (reál)]) >= 1000000, FORMAT([Bevétel (reál)] / 1000000, "0.00") & " M Ft", FORMAT([Bevétel (reál)], "#,0") & " Ft")) & UNICHAR(10) & [Felirat: bevétel változás]
+		displayFolder: 7 Feliratok
+		lineageTag: bc453ca7-ea2e-5528-b002-a04c8c1008e6
+
+	measure 'Felirat: bevétel változás' =
+			VAR mode = SELECTEDVALUE('Összevetés'[Összevetés], "Előző év")
+			VAR f = MIN('Dátum'[Dátum])
+			VAR l = MIN(MAX('Dátum'[Dátum]), [Utolsó adatnap])
+			VAR n = l - f + 1
+			VAR c = [Bevétel (választott)]
+			VAR p = IF(mode = "Előző időszak",
+			    CALCULATE([Bevétel (választott)], DATESBETWEEN('Dátum'[Dátum], f - n, f - 1)),
+			    CALCULATE([Bevétel (választott)], DATESBETWEEN('Dátum'[Dátum], EDATE(f, -12), EDATE(l, -12))))
+			VAR base = IF(mode = "Előző időszak", "az előző időszakhoz", "az előző évhez")
+			RETURN IF(NOT ISFILTERED('Dátum'), "válassz időszakot az összevetéshez",
+			    IF(ISBLANK(p) || p = 0, "nincs adat " & base & " képest",
+			    IF(c >= p, "▲ ", "▼ ") & FORMAT(DIVIDE(c - p, ABS(p)), "+0.0%;-0.0%") & " " & base & " képest"))
+		displayFolder: 7 Feliratok
+		lineageTag: 1df1df5e-5652-55f5-bb86-23fd40b2ecb7
+
+	measure 'Felirat: kiadás' = IF([Reál nézet], "Névértéken: " & IF(ABS([Kiadás]) >= 1000000, FORMAT([Kiadás] / 1000000, "0.00") & " M Ft", FORMAT([Kiadás], "#,0") & " Ft"), "Reálértéken: " & IF(ABS([Kiadás (reál)]) >= 1000000, FORMAT([Kiadás (reál)] / 1000000, "0.00") & " M Ft", FORMAT([Kiadás (reál)], "#,0") & " Ft")) & UNICHAR(10) & [Felirat: kiadás változás]
+		displayFolder: 7 Feliratok
+		lineageTag: dbd3b0b4-7463-5003-a566-32fc72d82c8c
+
+	measure 'Felirat: kiadás változás' =
+			VAR mode = SELECTEDVALUE('Összevetés'[Összevetés], "Előző év")
+			VAR f = MIN('Dátum'[Dátum])
+			VAR l = MIN(MAX('Dátum'[Dátum]), [Utolsó adatnap])
+			VAR n = l - f + 1
+			VAR c = [Kiadás (választott)]
+			VAR p = IF(mode = "Előző időszak",
+			    CALCULATE([Kiadás (választott)], DATESBETWEEN('Dátum'[Dátum], f - n, f - 1)),
+			    CALCULATE([Kiadás (választott)], DATESBETWEEN('Dátum'[Dátum], EDATE(f, -12), EDATE(l, -12))))
+			VAR base = IF(mode = "Előző időszak", "az előző időszakhoz", "az előző évhez")
+			RETURN IF(NOT ISFILTERED('Dátum'), "válassz időszakot az összevetéshez",
+			    IF(ISBLANK(p) || p = 0, "nincs adat " & base & " képest",
+			    IF(c >= p, "▲ ", "▼ ") & FORMAT(DIVIDE(c - p, ABS(p)), "+0.0%;-0.0%") & " " & base & " képest"))
+		displayFolder: 7 Feliratok
+		lineageTag: ae577b65-d8f6-5dac-ac41-5124e1b67205
+
+	measure 'Felirat: nettó' = "Belső átvezetések nélkül" & UNICHAR(10) & "" & [Felirat: nettó változás]
+		displayFolder: 7 Feliratok
+		lineageTag: 7cc19ed3-5f56-572d-8c6d-a7724f6a9231
+
+	measure 'Felirat: nettó változás' =
+			VAR mode = SELECTEDVALUE('Összevetés'[Összevetés], "Előző év")
+			VAR f = MIN('Dátum'[Dátum])
+			VAR l = MIN(MAX('Dátum'[Dátum]), [Utolsó adatnap])
+			VAR n = l - f + 1
+			VAR c = [Nettó (választott)]
+			VAR p = IF(mode = "Előző időszak",
+			    CALCULATE([Nettó (választott)], DATESBETWEEN('Dátum'[Dátum], f - n, f - 1)),
+			    CALCULATE([Nettó (választott)], DATESBETWEEN('Dátum'[Dátum], EDATE(f, -12), EDATE(l, -12))))
+			VAR base = IF(mode = "Előző időszak", "az előző időszakhoz", "az előző évhez")
+			RETURN IF(NOT ISFILTERED('Dátum'), "válassz időszakot az összevetéshez",
+			    IF(ISBLANK(p) || p = 0, "nincs adat " & base & " képest",
+			    IF(c >= p, "▲ ", "▼ ") & FORMAT(DIVIDE(c - p, ABS(p)), "+0.0%;-0.0%") & " " & base & " képest"))
+		displayFolder: 7 Feliratok
+		lineageTag: 5fd6f8d7-d132-55a0-837d-80b572e76bc1
+
+	measure 'Felirat: megtakarítási ráta' = "Nettó / bevétel" & UNICHAR(10) & "" & [Felirat: ráta változás]
+		displayFolder: 7 Feliratok
+		lineageTag: c13d4aa6-1c74-5f94-a06d-3110ab5e5636
+
+	measure 'Felirat: ráta változás' =
+			VAR mode = SELECTEDVALUE('Összevetés'[Összevetés], "Előző év")
+			VAR f = MIN('Dátum'[Dátum])
+			VAR l = MIN(MAX('Dátum'[Dátum]), [Utolsó adatnap])
+			VAR n = l - f + 1
+			VAR c = [Megtakarítási ráta (választott)]
+			VAR p = IF(mode = "Előző időszak",
+			    CALCULATE([Megtakarítási ráta (választott)], DATESBETWEEN('Dátum'[Dátum], f - n, f - 1)),
+			    CALCULATE([Megtakarítási ráta (választott)], DATESBETWEEN('Dátum'[Dátum], EDATE(f, -12), EDATE(l, -12))))
+			VAR base = IF(mode = "Előző időszak", "az előző időszakhoz", "az előző évhez")
+			RETURN IF(NOT ISFILTERED('Dátum'), "válassz időszakot az összevetéshez",
+			    IF(ISBLANK(p) || p = 0, "nincs adat " & base & " képest",
+			    IF(c >= p, "▲ ", "▼ ") & FORMAT((c - p) * 100, "+0.0;-0.0") & " pp" & " " & base & " képest"))
+		displayFolder: 7 Feliratok
+		lineageTag: 6b8c3a42-ce57-5702-8524-fbb0d35ae315
+
+	measure 'Felirat: párosítás' = "Párosítatlan: " & FORMAT(COALESCE([Párosítatlan tételek], 0), "0") & " tétel (Erste ↔ Revolut)"
+		displayFolder: 7 Feliratok
+		lineageTag: b3e13558-4f80-5fac-afdb-0ed08e8153bb
+
+	measure 'Felirat: fix arány' = "Átlagos havi kiadás: " & IF(ABS([Átlagos havi kiadás (12 hó)]) >= 1000000, FORMAT([Átlagos havi kiadás (12 hó)] / 1000000, "0.00") & " M Ft", FORMAT([Átlagos havi kiadás (12 hó)], "#,0") & " Ft") & " (elmúlt 12 hó)"
+		displayFolder: 7 Feliratok
+		lineageTag: fd07be28-4134-5f03-a1ce-af47de3c6238
+
+	measure 'Adatok frissessége' = "Utolsó adat: " & FORMAT([Utolsó adatnap], "yyyy.mm.dd.")
+		displayFolder: 7 Feliratok
+		lineageTag: 4b37153b-2adc-5752-a115-7f2d4c2a9a87
+
+	measure 'Közös kiadás' = [Kiadás]
+		formatString: #,0 "Ft"
+		displayFolder: 8 Háztartás
+		lineageTag: 1ca46b04-9c76-5a19-bec8-6cb3904ca56b
+
+	measure 'Közös kiadás (időbontás)' =
+			VAR g = SELECTEDVALUE('Időbontás'[Időbontás], "Hónap")
+			VAR d = MAX('Dátum'[Dátum])
+			VAR first = CALCULATE(MIN('Dátum'[Dátum]), ALLSELECTED('Dátum'))
+			VAR p0 = SWITCH(g, "Nap", d, "Hét", d - WEEKDAY(d, 2) + 1, DATE(YEAR(d), MONTH(d), 1))
+			VAR p1 = SWITCH(g, "Nap", d, "Hét", p0 + 6, EOMONTH(d, 0))
+			RETURN IF(d = MAX(p0, first),
+			    CALCULATE([Közös kiadás], ALLSELECTED('Dátum'), KEEPFILTERS(DATESBETWEEN('Dátum'[Dátum], p0, p1))))
+		formatString: #,0 "Ft"
+		displayFolder: 8 Háztartás
+		lineageTag: dd7ddfb1-fb68-5556-8bd3-2b84d7815223
+
+	measure 'Részarány a közös kiadásból' = DIVIDE([Közös kiadás], CALCULATE([Közös kiadás], REMOVEFILTERS('Felhasználó')))
+		formatString: 0.0%
+		displayFolder: 8 Háztartás
+		lineageTag: 134c582b-1331-525d-b8ff-a6991ec41729
+
+	measure 'Legnagyobb részarány' = MAXX(ALL('Felhasználó'[Felhasználó]), [Részarány a közös kiadásból])
+		formatString: 0.0%
+		displayFolder: 8 Háztartás
+		lineageTag: c8013f1f-d5fa-51e7-9b63-24ec8499703c
+
+	measure 'Felirat: részarány' =
+			VAR m = FILTER(ADDCOLUMNS(ALL('Felhasználó'[Felhasználó]), "@s", [Részarány a közös kiadásból]), NOT ISBLANK([@s]))
+			RETURN IF(COUNTROWS(m) >= 2,
+			    CONCATENATEX(m, 'Felhasználó'[Felhasználó] & " " & FORMAT([@s], "0%"), "  ·  ", [@s], DESC),
+			    "válassz közös háztartást")
+		displayFolder: 8 Háztartás
+		lineageTag: 442d6463-aecc-55b3-b3d5-b37603df3f54
+
+	measure 'Felirat: közös kiadás' = "a tagok kiadása együtt, az egymás közti utalások nélkül" & UNICHAR(10) & "havi átlag: " & IF(ABS(AVERAGEX(VALUES('Dátum'[Hónap kezdete]), [Közös kiadás])) >= 1000000, FORMAT(AVERAGEX(VALUES('Dátum'[Hónap kezdete]), [Közös kiadás]) / 1000000, "0.00") & " M Ft", FORMAT(AVERAGEX(VALUES('Dátum'[Hónap kezdete]), [Közös kiadás]), "#,0") & " Ft")
+		displayFolder: 8 Háztartás
+		lineageTag: 7f9f0170-1eb1-551e-bac0-ffae6c190e5b
+
+	measure 'Nettó hozzájárulás' = [Közös kiadás] + [Küldött] - [Kapott]
+		formatString: #,0 "Ft"
+		displayFolder: 8 Háztartás
+		lineageTag: 7d553bda-7c74-5aca-9e9b-afd5b98cec3c
+
+	measure 'Elszámolás (fele-fele)' =
+			VAR m = FILTER(ADDCOLUMNS(ALL('Felhasználó'[Felhasználó]), "@c", [Nettó hozzájárulás]), NOT ISBLANK([@c]))
+			VAR n = COUNTROWS(m)
+			VAR fair = DIVIDE(SUMX(m, [@c]), n)
+			RETURN IF(n >= 2, MAXX(m, [@c]) - fair)
+		formatString: #,0 "Ft"
+		displayFolder: 8 Háztartás
+		lineageTag: 13f71283-75a6-5a19-bed4-31c214afbf1c
+
+	measure 'Felirat: elszámolás' =
+			VAR m = FILTER(ADDCOLUMNS(ALL('Felhasználó'[Felhasználó]), "@c", [Nettó hozzájárulás]), NOT ISBLANK([@c]))
+			VAR n = COUNTROWS(m)
+			VAR hi = MAXX(TOPN(1, m, [@c], DESC), 'Felhasználó'[Felhasználó])
+			VAR lo = MAXX(TOPN(1, m, [@c], ASC), 'Felhasználó'[Felhasználó])
+			RETURN IF(n = 2, lo & " → " & hi & UNICHAR(10) & "ennyi utalással lenne fele-fele (kiadás + utalások)",
+			    IF(n > 2, "a legtöbbet fizető többlete az átlaghoz képest", "válassz közös háztartást"))
+		displayFolder: 8 Háztartás
+		lineageTag: 582c0949-4f0d-5d13-9993-5565bcdd0908
+
+	column transaction_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: a3365479-e6b6-59d1-9ce4-3cd85d06123f
+		sourceColumn: transaction_key
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 968615e3-bf4a-533a-9ca7-c0adcac29833
+		sourceColumn: date_key
+
+	column booking_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 0b73d05f-5ce2-5338-8e09-4c8fe855ca67
+		sourceColumn: booking_date_key
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 9cf08149-249f-51a1-bf7c-d8d1e77cb53a
+		sourceColumn: user_key
+
+	column household_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 86c273aa-71dc-5c35-b6de-19fb9af66b8a
+		sourceColumn: household_key
+
+	column account_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 2dc0b7bb-c447-5df1-a3f6-6cd239d5d5c8
+		sourceColumn: account_key
+
+	column category_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 7a003a73-04fb-5101-b63f-819d92522ef3
+		sourceColumn: category_key
+
+	column merchant_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 9705d417-b13d-58ea-9614-5442492e7dc7
+		sourceColumn: merchant_key
+
+	column currency_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 2bc0baee-41cd-5ccc-b86e-761a8d603351
+		sourceColumn: currency_key
+
+	column transaction_type_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 453852d0-e1f1-5054-88c4-61df8baa612a
+		sourceColumn: transaction_type_key
+
+	column recurring_series_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 3c25c08d-cada-56af-8ae8-f479e69774f6
+		sourceColumn: recurring_series_key
+
+	column 'Időpont'
+		dataType: dateTime
+		formatString: yyyy.mm.dd hh:mm
+		summarizeBy: none
+		lineageTag: f9fdc2ea-4d76-5e51-8847-64508de8cbed
+		sourceColumn: transaction_at
+
+	column bank
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: b1e2007d-1de0-5b48-933f-cfe3f8b52355
+		sourceColumn: bank
+
+	column 'Banki típus'
+		dataType: string
+		summarizeBy: none
+		lineageTag: e3a50ea1-0ad1-576e-ac69-f9819d7d96ee
+		sourceColumn: bank_type
+
+	column 'Banki kategória'
+		dataType: string
+		summarizeBy: none
+		lineageTag: b1316591-3cef-560f-bcbd-7700ba5b1793
+		sourceColumn: bank_category
+
+	column 'Eredeti partner'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 62f76afc-f182-5e89-929e-3282194b46d4
+		sourceColumn: raw_counterparty
+
+	column 'Közlemény'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 09b62077-4ebc-590c-847c-14178f250585
+		sourceColumn: memo
+
+	column 'Kategória forrása'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 81129577-f72a-55a0-998c-dd977a7a6a5b
+		sourceColumn: category_source
+
+	column 'Irány'
+		dataType: string
+		summarizeBy: none
+		lineageTag: f3af19b2-e34c-501c-8e44-dc7857c1fba3
+		sourceColumn: direction
+
+	column 'Belső mozgás köre'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 65df792d-d912-5257-bac3-7f74c23c6e9e
+		sourceColumn: internal_scope
+
+	column 'Párosítási szabály'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 032a885d-22da-5960-8f4c-ac356f9b44e0
+		sourceColumn: match_rule
+
+	column transfer_pair_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 3a59c985-d3f9-5135-a694-ad0d8917dd08
+		sourceColumn: transfer_pair_id
+
+	column 'Párosítva'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 7d25b6aa-0166-5dc0-a263-6caa63b52f74
+		sourceColumn: is_transfer_matched
+
+	column Rendszeres
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 3d3cee88-8b88-5ed0-95eb-d539348565ec
+		sourceColumn: is_recurring
+
+	column 'Áremelés'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 5e0e0ab9-07f8-5cde-acc3-ea63b19c135d
+		sourceColumn: is_price_change
+
+	column 'Költéstípus'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 69b438b9-33e9-5cf5-9546-aee121b1db3a
+		sourceColumn: spend_type
+
+	column 'Összeg (eredeti deviza)'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		lineageTag: c24f0b9c-17f4-5645-96f0-c2ce27336ea7
+		sourceColumn: amount_original
+
+	column 'Árfolyam'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		lineageTag: e177c18a-17b1-596f-b059-31aeed8c2e02
+		sourceColumn: fx_rate
+
+	column 'Összeg (Ft)'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: f949d24c-ade9-5057-928f-24d28c2117c7
+		sourceColumn: amount_huf
+
+	column 'Összeg (reál Ft)'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: adbe2635-124f-5d30-94f7-98ea3f4b1925
+		sourceColumn: amount_huf_real
+
+	column spend_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: eeb7515c-935e-5a91-a73b-728963aa9fa6
+		sourceColumn: spend_huf
+
+	column spend_huf_real
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: fbd315e1-def5-5ed2-9916-ca834f84cbba
+		sourceColumn: spend_huf_real
+
+	column income_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 51a52e72-dc4d-5ec4-aed9-a4b610603c7e
+		sourceColumn: income_huf
+
+	column income_huf_real
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 83827db0-c70d-5e5d-b9a2-66acef847a54
+		sourceColumn: income_huf_real
+
+	column fx_rate_is_filled
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		lineageTag: 6005e883-662a-5edf-8307-53bbec12e4ce
+		sourceColumn: fx_rate_is_filled
+
+	column cpi_is_estimated
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		lineageTag: 4270dcfe-9264-59b0-ab66-86fd099dbab8
+		sourceColumn: cpi_is_estimated
+
+	column is_repeated_row
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		lineageTag: 569664a8-a648-55a1-8904-ddd7aaa25008
+		sourceColumn: is_repeated_row
+
+	partition 'Tranzakciók' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="dwh", Item="fact_transaction"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

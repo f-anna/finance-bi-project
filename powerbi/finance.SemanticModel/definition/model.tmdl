@@ -1,0 +1,35 @@
+model Model
+	culture: hu-HU
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: hu-HU
+	discourageImplicitMeasures
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["PgServer","PgDatabase"]
+
+ref table 'Dátum'
+ref table 'Felhasználó'
+ref table 'Háztartás'
+ref table 'Számla'
+ref table 'Kategória'
+ref table 'Kereskedő'
+ref table Deviza
+ref table 'Tranzakciótípus'
+ref table 'Rendszeres tétel'
+ref table 'Tranzakciók'
+ref table 'Árfolyam'
+ref table Egyenleg
+ref table 'Egymás közti átutalás'
+ref table 'Pénzáramlás'
+ref table 'Váltási költség'
+ref table 'Párosítatlan átutalás'
+ref table 'Rendszeres tételek állapota'
+ref table 'Fix tételek naptár'
+ref table 'Előrejelzés'
+ref table 'Előrejelzés pontossága'
+ref table 'Költségkeret'
+ref table 'Értékmód'
+ref table 'Időbontás'
+ref table 'Összevetés'

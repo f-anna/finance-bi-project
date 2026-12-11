@@ -1,0 +1,125 @@
+table 'Váltási költség'
+	lineageTag: 0823271e-ff8a-5bca-8009-3576454388ab
+
+	measure 'Rejtett váltási költség' = SUM('Váltási költség'[cost_vs_mnb_huf])
+		formatString: #,0 "Ft"
+		lineageTag: a716a88e-7e60-5995-9d89-7e46c50c1889
+
+	measure 'Átlagos felár' = DIVIDE([Rejtett váltási költség], SUM('Váltási költség'[Forint összeg]))
+		formatString: 0.00%
+		lineageTag: 05a185a9-034b-5173-b299-a00b90a8b706
+
+	measure 'Váltások száma' = COUNTROWS('Váltási költség')
+		formatString: 0
+		lineageTag: 67bbbd5e-f9d4-5b07-a7d2-3b6698bc420c
+
+	measure 'Felirat: váltás' = "Átlagos felár: " & FORMAT([Átlagos felár], "0.00%") & UNICHAR(10) & FORMAT(COALESCE([Váltások száma], 0), "0") & " váltás"
+		lineageTag: 202c314c-babb-5668-bf75-d86e30b0468d
+
+	column event_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 5825fd57-0abd-553c-b9b3-141a095e6264
+		sourceColumn: event_id
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 8558bb5d-3e7a-518e-ba9d-cb7b1fec5031
+		sourceColumn: user_key
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: bb39fb71-a598-57e1-8aae-dd1247a9bd25
+		sourceColumn: date_key
+
+	column 'Dátum'
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: b1c58ba9-2bdf-5935-85d7-eaa446cb3436
+		sourceColumn: event_date
+
+	column 'Esemény'
+		dataType: string
+		summarizeBy: none
+		lineageTag: d47607b1-e4b5-588c-80f3-22462b73c3fb
+		sourceColumn: event_type
+
+	column Deviza
+		dataType: string
+		summarizeBy: none
+		lineageTag: 90b886e6-494e-5939-8287-e1baa4e0a818
+		sourceColumn: foreign_currency
+
+	column 'Deviza összeg'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: sum
+		lineageTag: 09f71186-925b-580a-b7d0-5df3f2ffe9de
+		sourceColumn: foreign_amount
+
+	column 'Forint összeg'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 9f2b96ab-32b8-54cc-947b-34a7c62004d1
+		sourceColumn: huf_amount
+
+	column 'Kapott árfolyam'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		lineageTag: 5919e961-79ae-5d00-82d5-93f9ae429919
+		sourceColumn: effective_rate
+
+	column 'MNB árfolyam'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		lineageTag: 4cb3e12b-aa60-51eb-a072-fd5e4ef17ced
+		sourceColumn: mnb_rate
+
+	column 'Díj (Ft)'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 678b0082-3f6b-5539-bc84-65e496a934de
+		sourceColumn: fee_huf
+
+	column cost_vs_mnb_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: fb796c71-b54e-5473-a243-772553f7b680
+		sourceColumn: cost_vs_mnb_huf
+
+	column 'Felár'
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		lineageTag: 9dafc669-1da2-5485-8565-20295b5ea2bc
+		sourceColumn: cost_vs_mnb_pct
+
+	column 'Hétvégi váltás'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: b71de4c6-9eda-5384-9704-4f6f47703367
+		sourceColumn: is_weekend
+
+	partition 'Váltási költség' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="mart", Item="mart_fx_cost"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,352 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "penzmozgas_v12",
+  "position": {
+    "x": 640,
+    "y": 474,
+    "z": 11000,
+    "width": 624,
+    "height": 238,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Váltási költség"
+                    }
+                  },
+                  "Property": "Dátum"
+                }
+              },
+              "queryRef": "Váltási költség.Dátum",
+              "nativeQueryRef": "Dátum"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Váltási költség"
+                    }
+                  },
+                  "Property": "Esemény"
+                }
+              },
+              "queryRef": "Váltási költség.Esemény",
+              "nativeQueryRef": "Esemény"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Váltási költség"
+                    }
+                  },
+                  "Property": "Forint összeg"
+                }
+              },
+              "queryRef": "Váltási költség.Forint összeg",
+              "nativeQueryRef": "Forint összeg"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Váltási költség"
+                    }
+                  },
+                  "Property": "Deviza összeg"
+                }
+              },
+              "queryRef": "Váltási költség.Deviza összeg",
+              "nativeQueryRef": "Deviza összeg"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Váltási költség"
+                    }
+                  },
+                  "Property": "Kapott árfolyam"
+                }
+              },
+              "queryRef": "Váltási költség.Kapott árfolyam",
+              "nativeQueryRef": "Kapott árfolyam"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Váltási költség"
+                    }
+                  },
+                  "Property": "MNB árfolyam"
+                }
+              },
+              "queryRef": "Váltási költség.MNB árfolyam",
+              "nativeQueryRef": "MNB árfolyam"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Váltási költség"
+                    }
+                  },
+                  "Property": "Felár"
+                }
+              },
+              "queryRef": "Váltási költség.Felár",
+              "nativeQueryRef": "Felár"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Váltási költség"
+                    }
+                  },
+                  "Property": "Rejtett váltási költség"
+                }
+              },
+              "queryRef": "Váltási költség.Rejtett váltási költség",
+              "nativeQueryRef": "Rejtett váltási költség",
+              "displayName": "Költség"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Váltási költség"
+                  }
+                },
+                "Property": "Dátum"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Devizaváltás rejtett költsége'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'kapott árfolyam vs. MNB középárfolyam'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8.0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8.0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "66.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Váltási költség.Dátum"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "92.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Váltási költség.Esemény"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "82.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Váltási költség.Forint összeg"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "70.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Váltási költség.Deviza összeg"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "66.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Váltási költség.Kapott árfolyam"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "62.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Váltási költség.MNB árfolyam"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "48.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Váltási költség.Felár"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "70.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Váltási költség.Rejtett váltási költség"
+          }
+        }
+      ]
+    }
+  }
+}

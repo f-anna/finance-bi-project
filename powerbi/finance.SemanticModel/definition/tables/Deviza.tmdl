@@ -1,0 +1,44 @@
+table Deviza
+	lineageTag: 89d21a76-5164-5d8e-9dd4-3719abe0e21e
+
+	column currency_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 8f654335-8676-5097-8e1d-330a135db664
+		sourceColumn: currency_key
+
+	column Deviza
+		dataType: string
+		summarizeBy: none
+		lineageTag: 71a58c92-b4d8-5d1d-8255-713cac18903c
+		sourceColumn: currency
+
+	column 'Deviza neve'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 0b1e5fab-e34c-56b5-81c1-b1da2247e135
+		sourceColumn: currency_name
+
+	column Jel
+		dataType: string
+		summarizeBy: none
+		lineageTag: bd2723f3-ee6e-5a0d-acf4-60676feb8574
+		sourceColumn: symbol
+
+	column 'Külföldi deviza'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 523b7dcc-bc3e-5768-af64-41f7ce0bb85b
+		sourceColumn: is_foreign
+
+	partition Deviza = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="dwh", Item="dim_currency"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

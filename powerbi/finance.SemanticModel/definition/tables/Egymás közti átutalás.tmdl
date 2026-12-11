@@ -1,0 +1,129 @@
+table 'Egymás közti átutalás'
+	lineageTag: 0589afb8-cddd-59bc-8cb9-badd90d228fc
+
+	measure 'Átutalás egymásnak' = SUM('Egymás közti átutalás'[Összeg])
+		formatString: #,0 "Ft"
+		lineageTag: 481c685e-ddbf-567f-a6a9-d19045610329
+
+	measure 'Átutalások száma' = COUNTROWS('Egymás közti átutalás')
+		formatString: 0
+		lineageTag: de9174e2-056b-5f7f-ac1e-c5c9dc180f01
+
+	measure 'Átutalás (időbontás)' =
+			VAR g = SELECTEDVALUE('Időbontás'[Időbontás], "Hónap")
+			VAR d = MAX('Dátum'[Dátum])
+			VAR first = CALCULATE(MIN('Dátum'[Dátum]), ALLSELECTED('Dátum'))
+			VAR p0 = SWITCH(g, "Nap", d, "Hét", d - WEEKDAY(d, 2) + 1, DATE(YEAR(d), MONTH(d), 1))
+			VAR p1 = SWITCH(g, "Nap", d, "Hét", p0 + 6, EOMONTH(d, 0))
+			RETURN IF(d = MAX(p0, first),
+			    CALCULATE([Átutalás egymásnak], ALLSELECTED('Dátum'), KEEPFILTERS(DATESBETWEEN('Dátum'[Dátum], p0, p1))))
+		formatString: #,0 "Ft"
+		lineageTag: b9b5b77e-e324-5c38-ab5f-ae6921430932
+
+	measure 'Küldött' = [Átutalás egymásnak]
+		formatString: #,0 "Ft"
+		lineageTag: d569beff-5af7-5728-88fc-9b2ec6f5fe8e
+
+	measure Kapott = CALCULATE([Átutalás egymásnak], USERELATIONSHIP('Egymás közti átutalás'[to_user_key], 'Felhasználó'[user_key]))
+		formatString: #,0 "Ft"
+		lineageTag: 2f99959b-861e-5042-a1c5-f2936351f79f
+
+	measure 'Felirat: átutalások' =
+			CONCATENATEX(VALUES('Egymás közti átutalás'[Irány]),
+			    'Egymás közti átutalás'[Irány] & ": " & FORMAT(CALCULATE(COUNTROWS('Egymás közti átutalás')), "0") & " db, "
+			    & IF(ABS(CALCULATE(SUM('Egymás közti átutalás'[Összeg]))) >= 1000000, FORMAT(CALCULATE(SUM('Egymás közti átutalás'[Összeg])) / 1000000, "0.00") & " M Ft", FORMAT(CALCULATE(SUM('Egymás közti átutalás'[Összeg])), "#,0") & " Ft"),
+			    UNICHAR(10), CALCULATE(SUM('Egymás közti átutalás'[Összeg])), DESC)
+		lineageTag: 64deac9a-f870-59cf-ba74-d192ad466bb6
+
+	column transfer_pair_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 9ec9936d-a2a5-592d-b083-32245f54098e
+		sourceColumn: transfer_pair_id
+
+	column household_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: e660fdd9-3015-50fc-82a2-4e2cf8d86b1e
+		sourceColumn: household_key
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 8882a2ff-ba4b-502e-b972-006f214b712c
+		sourceColumn: date_key
+
+	column Nap
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 0135ddbd-7ec7-5c52-bd5f-933e69a16431
+		sourceColumn: transfer_date
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: afc4107b-ab7f-5768-b9db-7c86bff9d7dd
+		sourceColumn: month_date_key
+
+	column from_user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 37b5c427-ce47-5ad7-b0aa-9e4efb5cd9f0
+		sourceColumn: from_user_key
+
+	column 'Ki küldte'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 4522c5a6-fd2b-57d7-bb6c-595f172cda4e
+		sourceColumn: from_name
+
+	column to_user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 69bfd7b2-7645-532c-96ff-64d08e48d895
+		sourceColumn: to_user_key
+
+	column Kinek
+		dataType: string
+		summarizeBy: none
+		lineageTag: 0a79fe86-2549-5922-b2a6-761c43660f75
+		sourceColumn: to_name
+
+	column 'Irány'
+		dataType: string
+		summarizeBy: none
+		lineageTag: dc380272-bb1e-5c48-a358-9bc863726b77
+		sourceColumn: direction_label
+
+	column 'Összeg'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 1d33b694-d6a8-51e1-8545-4d3adf93ae69
+		sourceColumn: amount_huf
+
+	column 'Közlemény'
+		dataType: string
+		summarizeBy: none
+		lineageTag: bf665f7d-7eba-59df-87e1-14188225a980
+		sourceColumn: memo
+
+	partition 'Egymás közti átutalás' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="mart", Item="mart_household_transfers"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

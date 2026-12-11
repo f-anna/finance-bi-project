@@ -1,0 +1,148 @@
+table 'Fix tételek naptár'
+	lineageTag: ce164f27-8b16-55a8-8c65-6fd7453e597f
+
+	measure 'Hátralévő fix tételek' = SUM('Fix tételek naptár'[remaining_amount_huf])
+		formatString: #,0 "Ft"
+		lineageTag: 48a961c3-b28c-58a2-bd03-92114a11b374
+
+	measure 'Levont fix tételek' = SUM('Fix tételek naptár'[Levont összeg])
+		formatString: #,0 "Ft"
+		lineageTag: d7221fc1-18f1-59e2-b7cb-12a7d030c7f7
+
+	column origin_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: ba17adf1-7af5-530a-b592-cf98f4020dc4
+		sourceColumn: origin_date
+
+	column month_start
+		dataType: dateTime
+		isHidden
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: c8ff4271-5d34-5ad0-829d-22eb4544034d
+		sourceColumn: month_start
+
+	column is_backtest
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		lineageTag: 3ce218f5-2a34-50d5-9191-fa868313446e
+		sourceColumn: is_backtest
+
+	column recurring_series_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 730a8bf6-899c-558c-9819-1310270e2a88
+		sourceColumn: recurring_series_key
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 3d167a35-275f-54e7-aeb2-ec199af9d111
+		sourceColumn: user_key
+
+	column category_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: cb5b37f3-d9e0-5385-94ce-ddf72d6352f5
+		sourceColumn: category_key
+
+	column 'Tétel'
+		dataType: string
+		summarizeBy: none
+		lineageTag: b98d0e79-98fe-5db5-aa37-a0e02cf3bb72
+		sourceColumn: series_name
+
+	column 'Típus'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 1bc374f8-5eb0-5f4b-bccc-35c60d4e578c
+		sourceColumn: series_type_label
+
+	column cadence
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: d56899a6-ad97-5840-ba92-1eb937877366
+		sourceColumn: cadence
+
+	column 'Várható dátum'
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: c2d8dbeb-4322-5f80-a52f-063926f48130
+		sourceColumn: expected_date
+
+	column expected_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: dc6292b6-c5f6-5cea-b7bb-f9181c5b97d9
+		sourceColumn: expected_date_key
+
+	column 'Várható összeg'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 81e57169-b662-57ab-97cd-0e849c09471f
+		sourceColumn: expected_amount_huf
+
+	column Levonva
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: cbf68e9e-4244-5eed-85f7-1a6dae75c708
+		sourceColumn: paid_date
+
+	column 'Levont összeg'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 912c1388-035b-58c7-aaf5-e6c4b343d9e6
+		sourceColumn: paid_amount_huf
+
+	column Bank
+		dataType: string
+		summarizeBy: none
+		lineageTag: f6431a39-33de-525c-8562-5b2d79b2ba38
+		sourceColumn: paid_bank
+
+	column status
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 4f3886df-2823-57d2-ad18-b0dfb75197c5
+		sourceColumn: status
+
+	column 'Állapot'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 3562b5fb-fb57-53f1-a21f-52f6e9846b60
+		sourceColumn: status_label
+
+	column remaining_amount_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: b0e1c9ae-2441-5cc6-8909-708e66a36b5f
+		sourceColumn: remaining_amount_huf
+
+	partition 'Fix tételek naptár' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="mart", Item="mart_recurring_calendar"]}[Data],
+			    Szűrt = Table.SelectRows(Tábla, each [is_backtest] = false)
+			in
+			    Szűrt
+
+	annotation PBI_ResultType = Table

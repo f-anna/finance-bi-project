@@ -1,0 +1,188 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "elorejelzes_v09",
+  "position": {
+    "x": 16,
+    "y": 514,
+    "z": 8000,
+    "width": 700,
+    "height": 198,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fix tételek naptár"
+                    }
+                  },
+                  "Property": "Várható dátum"
+                }
+              },
+              "queryRef": "Fix tételek naptár.Várható dátum",
+              "nativeQueryRef": "Várható dátum"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fix tételek naptár"
+                    }
+                  },
+                  "Property": "Tétel"
+                }
+              },
+              "queryRef": "Fix tételek naptár.Tétel",
+              "nativeQueryRef": "Tétel"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fix tételek naptár"
+                    }
+                  },
+                  "Property": "Típus"
+                }
+              },
+              "queryRef": "Fix tételek naptár.Típus",
+              "nativeQueryRef": "Típus"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fix tételek naptár"
+                    }
+                  },
+                  "Property": "Várható összeg"
+                }
+              },
+              "queryRef": "Fix tételek naptár.Várható összeg",
+              "nativeQueryRef": "Várható összeg"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fix tételek naptár"
+                    }
+                  },
+                  "Property": "Állapot"
+                }
+              },
+              "queryRef": "Fix tételek naptár.Állapot",
+              "nativeQueryRef": "Állapot"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fix tételek naptár"
+                    }
+                  },
+                  "Property": "Levonva"
+                }
+              },
+              "queryRef": "Fix tételek naptár.Levonva",
+              "nativeQueryRef": "Levonva"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fix tételek naptár"
+                    }
+                  },
+                  "Property": "Bank"
+                }
+              },
+              "queryRef": "Fix tételek naptár.Bank",
+              "nativeQueryRef": "Bank"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Fix tételek naptár"
+                  }
+                },
+                "Property": "Várható dátum"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Rendszeres terhelések ebben a hónapban'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'a „Várható” tételek a run-rate előrejelzés fix része'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,239 @@
+table 'Rendszeres tételek állapota'
+	lineageTag: c6f2cbcb-37ef-5afc-a13f-9358f9d55f68
+
+	measure 'Havi fix költség' = CALCULATE(SUM('Rendszeres tételek állapota'[Havi összeg]), 'Rendszeres tételek állapota'[Aktív] = TRUE())
+		formatString: #,0 "Ft"
+		lineageTag: 83a5295e-0c26-5cfc-9dfd-120b4f8f1141
+
+	measure 'Előfizetések éves költsége' =
+			CALCULATE(SUM('Rendszeres tételek állapota'[Éves költség]), 'Rendszeres tételek állapota'[Aktív] = TRUE(),
+			    'Rendszeres tételek állapota'[Típus] = "Előfizetés")
+		formatString: #,0 "Ft"
+		lineageTag: 553b8f95-8aff-582c-b86c-20c69853dd22
+
+	measure 'Aktív tételek' = CALCULATE(COUNTROWS('Rendszeres tételek állapota'), 'Rendszeres tételek állapota'[Aktív] = TRUE())
+		formatString: 0
+		lineageTag: 686783f4-b474-5ca1-87f7-c37514fc7542
+
+	measure 'Áremelt tételek' = CALCULATE(COUNTROWS('Rendszeres tételek állapota'), 'Rendszeres tételek állapota'[Állapot] = "Áremelés")
+		formatString: 0
+		lineageTag: 58766838-1ac9-557b-84d3-0db2cc186a54
+
+	measure 'Megszűnt tételek' = CALCULATE(COUNTROWS('Rendszeres tételek állapota'), 'Rendszeres tételek állapota'[Állapot] = "Megszűnt")
+		formatString: 0
+		lineageTag: c9023379-5e59-55fc-a9ec-6df6da695255
+
+	measure 'Fix arány a havi kiadásból' = DIVIDE([Havi fix költség], [Átlagos havi kiadás (12 hó)])
+		formatString: 0.0%
+		lineageTag: 7d76a6ca-ec77-5a19-955b-c044d0f4f95a
+
+	measure 'Figyelmeztetések' = COALESCE([Áremelt tételek], 0) + COALESCE([Megszűnt tételek], 0)
+		formatString: 0
+		lineageTag: d597c2af-7269-58fb-b845-a071c9fd1e82
+
+	measure 'Felirat: havi fix' =
+			VAR e = CALCULATE([Aktív tételek], 'Rendszeres tételek állapota'[Típus] = "Előfizetés")
+			VAR b = CALCULATE([Aktív tételek], 'Rendszeres tételek állapota'[Típus] = "Számla")
+			RETURN FORMAT(COALESCE([Aktív tételek], 0), "0") & " aktív tétel: " & FORMAT(COALESCE(e, 0), "0") & " előfizetés + "
+			    & FORMAT(COALESCE(b, 0), "0") & " számla"
+		lineageTag: 1f7b4b30-4b6b-5893-8647-3f7e01460e0e
+
+	measure 'Felirat: éves' = "12 havi díj + éves díjak, aktív előfizetések"
+		lineageTag: 7d28ac52-5a51-5a09-af6f-43caa2e5f4c2
+
+	measure 'Felirat: figyelmeztetés' =
+			"▲ " & FORMAT(COALESCE([Áremelt tételek], 0), "0") & " áremelés, ● " & FORMAT(COALESCE([Megszűnt tételek], 0), "0")
+			    & " megszűnt tétel – részletek a Változások táblában"
+		lineageTag: 024a78ee-1e32-5e6b-b60b-bc387be1685f
+
+	measure 'Változás' =
+			VAR d = SELECTEDVALUE('Rendszeres tételek állapota'[Áremelés dátuma])
+			RETURN IF(NOT ISBLANK(d), FORMAT(SELECTEDVALUE('Rendszeres tételek állapota'[Ár előtte]), "#,0") & " → " & FORMAT(SELECTEDVALUE('Rendszeres tételek állapota'[Ár utána]), "#,0")
+			        & " (" & FORMAT(d, "yyyy.mm.") & ")",
+			    IF(SELECTEDVALUE('Rendszeres tételek állapota'[Állapot]) = "Megszűnt", "utolsó: " & FORMAT(SELECTEDVALUE('Rendszeres tételek állapota'[Utolsó terhelés]), "yyyy.mm.dd."),
+			    IF(SELECTEDVALUE('Rendszeres tételek állapota'[Állapot]) = "Új", "új, első: " & FORMAT(SELECTEDVALUE('Rendszeres tételek állapota'[Első terhelés]), "yyyy.mm.dd."),
+			    IF(HASONEVALUE('Rendszeres tételek állapota'[Tétel]), "–"))))
+		lineageTag: da842931-958d-59ed-8647-41858f4ad43d
+
+	measure 'Állapot színe' = SWITCH(SELECTEDVALUE('Rendszeres tételek állapota'[Állapot]), "Aktív", "#006c10", "Új", "#1757ac", "Áremelés", "#8a5a00", "Megszűnt", "#5c5c5c")
+		lineageTag: 56711f32-4949-5c28-bc00-04bb2c0390bd
+
+	column recurring_series_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 6689a54a-a331-51f8-aa71-e57bf87aa421
+		sourceColumn: recurring_series_key
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: d3a99090-8e0a-5a58-b38a-d24601bea68d
+		sourceColumn: user_key
+
+	column merchant_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: bbdd7f08-d10a-58a5-9061-e503c25f0e19
+		sourceColumn: merchant_key
+
+	column category_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 848f1377-7b9d-5ee7-9cc4-f7f0c67269c4
+		sourceColumn: category_key
+
+	column 'Tétel'
+		dataType: string
+		summarizeBy: none
+		lineageTag: be7a7435-9eff-5408-b7eb-1d6f3371782a
+		sourceColumn: series_name
+
+	column 'Típus'
+		dataType: string
+		summarizeBy: none
+		lineageTag: f4dd7e17-e073-5592-94ff-b09de2b04dc9
+		sourceColumn: series_type_label
+
+	column 'Gyakoriság'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 24998ae2-07f2-5ca8-ae76-3348ff2db684
+		sourceColumn: cadence_label
+
+	column 'Terhelések száma'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 993d7b31-715d-51a4-99d1-7ee71d085079
+		sourceColumn: charge_count
+
+	column 'Első terhelés'
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: b3be2591-f475-56c5-b2f7-ba04b73f83f4
+		sourceColumn: first_charge_date
+
+	column 'Utolsó terhelés'
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 981b3bba-57f8-5948-9431-ed51b40526f4
+		sourceColumn: last_charge_date
+
+	column 'Szokásos intervallum (nap)'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: bf009767-2a18-506c-af27-c2dc2b8a85a0
+		sourceColumn: median_interval_days
+
+	column 'Következő terhelés'
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 7d526647-8023-5288-9c7c-0a3ae375f702
+		sourceColumn: next_expected_date
+
+	column 'Aktuális összeg'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: de6b95eb-4e54-5850-b487-e03cd0eff3e4
+		sourceColumn: current_amount_huf
+
+	column 'Havi összeg'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 5ab38c25-846c-5a10-b7ce-26caa582e7f6
+		sourceColumn: monthly_equivalent_huf
+
+	column 'Éves költség'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 937517b0-a9ad-5742-bba2-9019eb571178
+		sourceColumn: annual_cost_huf
+
+	column 'Eddig fizetve'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: d51603d2-d2e8-5d8d-b672-71ae3f33f954
+		sourceColumn: total_paid_huf
+
+	column 'Áremelés dátuma'
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: e2cd54b4-a26d-5a8c-9a85-e4defc4f7bda
+		sourceColumn: last_price_change_date
+
+	column 'Ár előtte'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: ce7a6d82-5228-52a9-a391-f2bd0401ff94
+		sourceColumn: amount_before_change_huf
+
+	column 'Ár utána'
+		dataType: double
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: e4989767-c141-5030-b738-dda7da04511e
+		sourceColumn: amount_after_change_huf
+
+	column first_bank
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 80d98afe-76bd-51c8-bb79-84ab3a9b714d
+		sourceColumn: first_bank
+
+	column Bank
+		dataType: string
+		summarizeBy: none
+		lineageTag: f388aebf-7388-558b-ba4e-8b9f635072bd
+		sourceColumn: last_bank
+
+	column 'Bankot váltott'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 57ae3f6a-f653-593a-86bd-f62bb7bc02d8
+		sourceColumn: moved_bank
+
+	column 'Állapot'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 5b739ffa-dd94-5390-9efd-73715da42a88
+		sourceColumn: status
+
+	column 'Aktív'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: d6a26b63-c832-53ac-846f-840a04ed9630
+		sourceColumn: is_active
+
+	column as_of_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: c2f91ad1-b657-5d92-a766-44e7bca9f9a3
+		sourceColumn: as_of_date
+
+	partition 'Rendszeres tételek állapota' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="mart", Item="mart_recurring_series"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

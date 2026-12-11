@@ -1,0 +1,74 @@
+table 'Kategória'
+	lineageTag: 9c177186-c613-5b13-97a1-62cc7fb139fd
+
+	column category_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: db1f719d-b213-5e8a-8fcf-37df9c1b8c41
+		sourceColumn: category_key
+
+	column 'Kategória'
+		dataType: string
+		summarizeBy: none
+		sortByColumn: sort_order
+		lineageTag: 88aab4b5-0240-56d5-b37a-ede9c7d28855
+		sourceColumn: category
+
+	column 'Kategóriacsoport'
+		dataType: string
+		summarizeBy: none
+		sortByColumn: category_group_sort
+		lineageTag: a9b0ae06-b51e-5231-aefc-5162b01dbced
+		sourceColumn: category_group
+
+	column kind
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 94cb951c-67c2-5160-86b7-96c7435635c9
+		sourceColumn: kind
+
+	column 'Kategória típusa'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 683a02bf-28ed-5919-b6fc-6eb18de42fe1
+		sourceColumn: kind_label
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 50417712-2e67-50f8-b3e9-630b8234ee94
+		sourceColumn: sort_order
+
+	column category_group_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 0c35e472-2140-5c9d-a4df-1e18285a8f00
+		sourceColumn: category_group_sort
+
+	hierarchy Kategóriák
+		lineageTag: fa3dcbb4-a7cb-53fe-9b8c-c1925b69ea89
+
+		level Csoport
+			lineageTag: 7c71f080-5c4d-5e1f-872d-e590087ea884
+			column: 'Kategóriacsoport'
+
+		level 'Kategória'
+			lineageTag: 629fe5a9-1bdc-5248-be15-1df2d6b09f4d
+			column: 'Kategória'
+
+	partition 'Kategória' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="dwh", Item="dim_category"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

@@ -99,6 +99,12 @@ Erste exports have no balance column, so the daily balance is computed from one 
 and the transactions before and after it. Synthetic users' known balances are in `seeds/account_balance_anchors.csv`;
 set your real ones in `.env` as `FINBI_BALANCE_ANCHORS` (see `.env.example`).
 
+Recurring expenses (subscriptions, bills) are detected from the charges: at least 3 at a regular monthly or yearly
+interval. For merchants in the *Előfizetések* category a few slipped charge dates are tolerated. What the data
+cannot show yet – a yearly plan with one charge, a cancellation, a known next price – is set by hand:
+`seeds/recurring_overrides.csv` for synthetic users, `FINBI_RECURRING_OVERRIDES` in `.env` for real ones
+(format in `.env.example`; **quote the value with `'…'`**, merchant names contain spaces).
+
 ### Orchestration (Dagster)
 
 ```powershell
@@ -129,12 +135,33 @@ uv run python -m finbi.generator --help
 The generator writes the exact Erste and Revolut export formats into `data/landing/<bank>/syn_*/`. Its output is
 deterministic for a given seed.
 
-## Power BI connection
+## Power BI report
 
-- **Connector:** PostgreSQL database.
-- **Server:** `localhost:5432`
-- **Database:** `finbi`
-- **User:** `powerbi`. Its password is `POWERBI_PASSWORD` in `.env`. This user is read-only and can see the `dwh` and `mart` schemas.
+`powerbi/finance.pbip` is a Power BI **project** (text files, git-friendly): the semantic model in TMDL
+(`finance.SemanticModel/definition`) and the report in PBIR JSON (`finance.Report/definition`).
+
+1. Open `powerbi/finance.pbip` in Power BI Desktop.
+2. **Refresh**. On the first refresh Power BI asks for the database login: choose *Database* and enter
+   `powerbi` / `POWERBI_PASSWORD` from `.env` (the read-only role: it sees `dwh` and `mart` only).
+   If it warns that the connection is not encrypted, accept: the database runs locally in Docker.
+3. The server and database are the parameters `PgServer` (`localhost:5432`) and `PgDatabase` (`finbi`):
+   *Transform data → Edit parameters*.
+
+The imported data is stored in `powerbi/**/.pbi/cache.abf` – it contains real transactions, so it is git-ignored
+(as are `localSettings.json` and exported `.pbix` files). After the pipeline has run, **Refresh** in Power BI
+loads the new data.
+
+| Page | What it answers |
+|---|---|
+| Áttekintő | Income, spending, net saving, savings rate and total balance across banks; compared with the previous year or the previous period of the same length; nominal or real (today's prices); spending over time by month / week / day |
+| Kiadáselemzés | Where the money goes: fixed vs variable spending (drill down year → quarter → month → day), share per category group (donut + full list), weekday × category heatmap, top merchants; right-click → *Lefúrás* → transaction details |
+| Pénzmozgás | Money between the banks: Erste → Revolut top-ups and their matching rate, income by source and spending by category per bank, the hidden cost of currency exchange vs the MNB rate |
+| Tervezés | This month so far and its forecast (run-rate vs ML), cumulative spending against last month and the 12-month average, budget status per category group, recurring charges still due, forecast accuracy (MAPE) |
+| Rendszeres kiadások | Detected subscriptions and bills: monthly fixed cost, annual subscription cost, price rises, new and cancelled items, next charge |
+| Háztartás | A shared household: who paid how much (by month / week / day and by category group), the transfers between the members, and the fifty-fifty settlement |
+
+Every page has the user (or household) and period slicers at the top; *Tranzakció részletek* is a hidden
+drill-through page.
 
 ## Project layout
 

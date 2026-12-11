@@ -1,0 +1,206 @@
+table 'Dátum'
+	lineageTag: 54c7a575-1512-54a9-928a-49efda1f1bad
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 71e02565-42e5-55f4-8a12-9b8fb7e85e50
+		sourceColumn: date_key
+
+	column 'Dátum'
+		dataType: dateTime
+		isKey
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 1a9c5f7a-9d55-53fa-9a2b-f5e266b87dd5
+		sourceColumn: date
+
+	column 'Év'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 86805ca4-3565-5c07-8cd1-9ed0233f7ccb
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: dd71e1cc-7dcc-5611-8c41-3be9a872bc8e
+		sourceColumn: quarter
+
+	column 'Negyedév'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 525869f2-a3dd-5367-b376-ccdc8e7c27b6
+		sourceColumn: year_quarter
+
+	column 'Hónap száma'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 8d22229f-cbb0-5fd3-96db-36714e495386
+		sourceColumn: month
+
+	column 'Hónap'
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Hónap száma'
+		lineageTag: 90a8a27e-fec4-5ba4-bfe9-513b1b1490b0
+		sourceColumn: month_name
+
+	column 'Hónap (rövid)'
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Hónap száma'
+		lineageTag: 29e4bb44-789f-5a51-8419-518f631832ad
+		sourceColumn: month_short
+
+	column year_month
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: 140f27c4-a341-5ff6-87de-1673f7670c10
+		sourceColumn: year_month
+
+	column 'Év-hónap'
+		dataType: string
+		summarizeBy: none
+		sortByColumn: year_month_sort
+		lineageTag: 4f6ae4e3-f036-547c-a719-3034ce33b6a9
+		sourceColumn: year_month_label
+
+	column year_month_sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: da740560-8f6e-5d51-b944-baac2954caf5
+		sourceColumn: year_month_sort
+
+	column 'Hónap kezdete'
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 6e1bac9e-f51b-5b5e-b648-97758258cd09
+		sourceColumn: month_start
+
+	column Nap
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 99840b89-abb8-56d7-b3b6-78d3e9f73845
+		sourceColumn: day_of_month
+
+	column days_in_month
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 0bc2c5a1-3bd1-522a-8d81-2064bc71d3ce
+		sourceColumn: days_in_month
+
+	column 'Hét napja (szám)'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		lineageTag: e3851e1d-b91b-5725-b0c3-3ebb1ebdc92e
+		sourceColumn: weekday_number
+
+	column 'Hét napja'
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Hét napja (szám)'
+		lineageTag: c54ea620-86a8-5243-9018-27e92f885c67
+		sourceColumn: weekday_name
+
+	column 'Hét napja (rövid)'
+		dataType: string
+		summarizeBy: none
+		sortByColumn: 'Hét napja (szám)'
+		lineageTag: a55fecfe-a38f-550f-a208-0f42f9670d93
+		sourceColumn: weekday_short
+
+	column 'ISO hét'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 5a428db6-cf01-5d0b-a971-15046c5fd24d
+		sourceColumn: iso_week
+
+	column 'Hétvége'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 536523a8-364b-5672-b596-b328dba3fc35
+		sourceColumn: is_weekend
+
+	column 'Ünnepnap'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 8c71ea5d-d401-581d-99dc-414a8b458fd1
+		sourceColumn: is_holiday
+
+	column 'Ünnep'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 9f964334-c38c-523e-b56f-a5c5b1a297f3
+		sourceColumn: holiday_name
+
+	column Munkanap
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 59ccf6a0-ef24-50f2-b7d5-dfbdfabc6f6a
+		sourceColumn: is_workday
+
+	column is_past
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		lineageTag: 78a02c26-4f14-579f-bb28-6ba3e27ebcf0
+		sourceColumn: is_past
+
+	column 'Aktuális hónap'
+		dataType: boolean
+		summarizeBy: none
+		lineageTag: 1beb69ca-ec1f-5f9a-9152-ac8238f6cb5d
+		sourceColumn: is_current_month
+
+	column 'Hét kezdete' = 'Dátum'[Dátum] - WEEKDAY('Dátum'[Dátum], 2) + 1
+		dataType: dateTime
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: 8ba1720e-c4b8-51b7-a049-029360dcf6fe
+
+	hierarchy Naptár
+		lineageTag: f114eeab-73be-575d-a033-f0fbae4cdc59
+
+		level 'Év'
+			lineageTag: 14d10372-6044-58eb-81cb-c11cf1a4e207
+			column: 'Év'
+
+		level 'Negyedév'
+			lineageTag: b74ec6d4-3d11-5bc0-b305-3295737d431d
+			column: 'Negyedév'
+
+		level 'Hónap'
+			lineageTag: 2e7e292d-4049-5e5c-9abd-c2af3465a12a
+			column: 'Hónap kezdete'
+
+		level Nap
+			lineageTag: 47f032ad-1e1c-5635-80f8-07eafd2a2c4d
+			column: 'Dátum'
+
+	partition 'Dátum' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="dwh", Item="dim_date"]}[Data]
+			in
+			    Tábla
+
+	annotation PBI_ResultType = Table

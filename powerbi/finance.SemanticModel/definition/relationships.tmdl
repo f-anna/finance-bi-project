@@ -1,0 +1,149 @@
+relationship db358b76-0672-51c5-b219-330680c92bdd
+	fromColumn: 'Tranzakciók'.date_key
+	toColumn: 'Dátum'.date_key
+
+relationship 3514daa7-1afe-5d4a-a2ea-dc958bab183a
+	fromColumn: 'Tranzakciók'.user_key
+	toColumn: 'Felhasználó'.user_key
+
+relationship 850ca5e8-0c9c-581f-a308-e4d39e334754
+	fromColumn: 'Tranzakciók'.household_key
+	toColumn: 'Háztartás'.household_key
+
+relationship 16faf540-663b-5b96-9f56-9761b5f1b768
+	fromColumn: 'Tranzakciók'.account_key
+	toColumn: 'Számla'.account_key
+
+relationship 260b0576-68ac-5cd0-8fef-e93a5e1e502d
+	fromColumn: 'Tranzakciók'.category_key
+	toColumn: 'Kategória'.category_key
+
+relationship 0c6f3d7b-f330-55e9-bdb2-8b937671ec04
+	fromColumn: 'Tranzakciók'.merchant_key
+	toColumn: 'Kereskedő'.merchant_key
+
+relationship 0237dffb-ae33-501a-87a3-f7e07def1e89
+	fromColumn: 'Tranzakciók'.currency_key
+	toColumn: Deviza.currency_key
+
+relationship fb224b71-b747-5884-996a-c746690dd350
+	fromColumn: 'Tranzakciók'.transaction_type_key
+	toColumn: 'Tranzakciótípus'.transaction_type_key
+
+relationship b4852fdc-e8ba-53c2-8d5f-4a1086729163
+	fromColumn: 'Tranzakciók'.recurring_series_key
+	toColumn: 'Rendszeres tétel'.recurring_series_key
+
+relationship 122dec29-7375-5398-8c86-ca78edfcb847
+	fromColumn: 'Árfolyam'.date_key
+	toColumn: 'Dátum'.date_key
+
+relationship 06461037-b7dc-53af-9272-f1f424b79687
+	fromColumn: 'Árfolyam'.currency_key
+	toColumn: Deviza.currency_key
+
+relationship d0e24036-c709-51ec-b81a-b1f32035e2b5
+	fromColumn: Egyenleg.date_key
+	toColumn: 'Dátum'.date_key
+
+relationship f45a7b42-8c57-5e98-9261-998b5cf28de1
+	fromColumn: Egyenleg.account_key
+	toColumn: 'Számla'.account_key
+
+relationship 2a35f5ff-ad35-5261-97ee-6af8f57d9a8d
+	fromColumn: Egyenleg.user_key
+	toColumn: 'Felhasználó'.user_key
+
+relationship 4c51ce28-ab73-5152-ac46-3957cc3f13e7
+	fromColumn: 'Pénzáramlás'.month_date_key
+	toColumn: 'Dátum'.date_key
+
+relationship 7ff57048-adc8-5ac6-9d17-c0ce524f452d
+	fromColumn: 'Pénzáramlás'.user_key
+	toColumn: 'Felhasználó'.user_key
+
+relationship 1eec741c-4e43-5c09-bab5-4d2649e3bc39
+	fromColumn: 'Váltási költség'.date_key
+	toColumn: 'Dátum'.date_key
+
+relationship 282570ac-38f1-550a-a059-39d4296c49a0
+	fromColumn: 'Váltási költség'.user_key
+	toColumn: 'Felhasználó'.user_key
+
+relationship c4db5608-5bc5-56a7-823d-3de963a1f879
+	fromColumn: 'Párosítatlan átutalás'.date_key
+	toColumn: 'Dátum'.date_key
+
+relationship 1e60f97a-ebcb-5a77-911a-d72daf5f4216
+	fromColumn: 'Párosítatlan átutalás'.user_key
+	toColumn: 'Felhasználó'.user_key
+
+relationship 8bc23549-01cb-543d-9704-2947a09cb33d
+	fromColumn: 'Párosítatlan átutalás'.account_key
+	toColumn: 'Számla'.account_key
+
+relationship 30e7800a-1478-591e-a640-3ba1f9219019
+	fromColumn: 'Rendszeres tételek állapota'.recurring_series_key
+	toColumn: 'Rendszeres tétel'.recurring_series_key
+
+relationship 2125b50b-a8fa-59aa-b157-7e212d6b73b4
+	fromColumn: 'Rendszeres tételek állapota'.user_key
+	toColumn: 'Felhasználó'.user_key
+
+relationship 5c844905-a369-5d12-87d8-55b48fa0d859
+	fromColumn: 'Rendszeres tételek állapota'.category_key
+	toColumn: 'Kategória'.category_key
+
+relationship e06ced41-a6bb-5251-98a6-37f119ad0a54
+	fromColumn: 'Fix tételek naptár'.recurring_series_key
+	toColumn: 'Rendszeres tétel'.recurring_series_key
+
+relationship b16cf66f-d3da-53e6-a8f4-e1edcf236297
+	fromColumn: 'Fix tételek naptár'.user_key
+	toColumn: 'Felhasználó'.user_key
+
+relationship 6a6bbf63-4a13-5b08-8879-6765415c7c8f
+	fromColumn: 'Fix tételek naptár'.category_key
+	toColumn: 'Kategória'.category_key
+
+relationship fde05928-71a6-50c3-a722-98593cd7a9e0
+	fromColumn: 'Előrejelzés'.user_key
+	toColumn: 'Felhasználó'.user_key
+
+relationship d4b20590-c07a-50e1-af81-2eeaf95d7a43
+	fromColumn: 'Előrejelzés'.category_key
+	toColumn: 'Kategória'.category_key
+
+relationship 8c710e68-79f4-5f37-a46b-c7b0534eb067
+	fromColumn: 'Előrejelzés pontossága'.user_key
+	toColumn: 'Felhasználó'.user_key
+
+relationship 6e523c81-5ed2-5866-8f50-a64b1101a5dd
+	fromColumn: 'Előrejelzés pontossága'.month_date_key
+	toColumn: 'Dátum'.date_key
+
+relationship 6b515187-0197-538e-bbd4-215f0f9204e4
+	fromColumn: 'Költségkeret'.user_key
+	toColumn: 'Felhasználó'.user_key
+
+relationship a77c0e3d-0784-59c0-ad7d-55e782ad7caf
+	fromColumn: 'Költségkeret'.month_date_key
+	toColumn: 'Dátum'.date_key
+
+relationship ba0e67f0-7734-5093-9d97-3ada776311fd
+	fromColumn: 'Egymás közti átutalás'.household_key
+	toColumn: 'Háztartás'.household_key
+
+relationship 98c3a460-4ce4-5844-867b-e71607782591
+	fromColumn: 'Egymás közti átutalás'.date_key
+	toColumn: 'Dátum'.date_key
+
+relationship 68209422-1bc2-5120-875b-d60cd0273695
+	fromColumn: 'Egymás közti átutalás'.from_user_key
+	toColumn: 'Felhasználó'.user_key
+
+relationship fc388821-1039-5e05-b6ba-736ba8313562
+	isActive: false
+	fromColumn: 'Egymás közti átutalás'.to_user_key
+	toColumn: 'Felhasználó'.user_key
+

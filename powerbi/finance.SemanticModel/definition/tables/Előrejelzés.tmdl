@@ -1,0 +1,177 @@
+table 'Előrejelzés'
+	lineageTag: 2bb56708-5650-5e55-9a03-c5cb28f7f3b0
+
+	measure 'Eddig elköltve (hónap)' = SUM('Előrejelzés'[mtd_huf])
+		formatString: #,0 "Ft"
+		lineageTag: 90ba2395-4b0c-54b6-9e22-acaf39a6bb46
+
+	measure 'Előrejelzés (run-rate)' = SUM('Előrejelzés'[forecast_runrate_huf])
+		formatString: #,0 "Ft"
+		lineageTag: f000c65b-d904-5ace-a84c-c05526aa930c
+
+	measure 'Előrejelzés (ML)' = SUM('Előrejelzés'[forecast_ml_huf])
+		formatString: #,0 "Ft"
+		lineageTag: 4e2c25a1-06cc-5480-8069-da6a5ff157d4
+
+	measure 'Hátralévő fix (előrejelzésben)' = SUM('Előrejelzés'[fixed_remaining_huf])
+		formatString: #,0 "Ft"
+		lineageTag: 9fa6318e-d6ca-5270-b017-68412d84bdbd
+
+	measure 'Várható kumulált (run-rate)' =
+			VAR last = [Utolsó adatnap]
+			VAR dl = DAY(last)
+			VAR dim = DAY(EOMONTH(last, 0))
+			VAR d = MAX('Dátum'[Nap])
+			VAR mtd = [Eddig elköltve (hónap)]
+			RETURN IF(d >= dl && d <= dim, mtd + ([Előrejelzés (run-rate)] - mtd) * DIVIDE(d - dl, dim - dl, 1))
+		formatString: #,0 "Ft"
+		lineageTag: 580db4c1-cfb6-5917-b702-9c1c8f6fa0d1
+
+	measure 'Várható kumulált (ML)' =
+			VAR last = [Utolsó adatnap]
+			VAR dl = DAY(last)
+			VAR dim = DAY(EOMONTH(last, 0))
+			VAR d = MAX('Dátum'[Nap])
+			VAR mtd = [Eddig elköltve (hónap)]
+			RETURN IF(d >= dl && d <= dim, mtd + ([Előrejelzés (ML)] - mtd) * DIVIDE(d - dl, dim - dl, 1))
+		formatString: #,0 "Ft"
+		lineageTag: 63376bd1-1872-5578-a973-4df8990027ba
+
+	measure 'Felirat: eddig' =
+			VAR last = [Utolsó adatnap]
+			VAR k = [Keret (aktuális hónap)]
+			VAR elapsed = "eltelt a hónapból: " & FORMAT(DIVIDE(DAY(last), DAY(EOMONTH(last, 0))), "0%")
+			RETURN IF(ISBLANK(k), elapsed, "keretből elköltve: " & FORMAT(DIVIDE([Eddig elköltve (hónap)], k), "0%") & UNICHAR(10) & elapsed)
+		lineageTag: 870e2cd5-638a-57de-a68d-038f2af1719f
+
+	measure 'Felirat: run-rate' = "eddigi költés + hátralévő fix tételek + 90 napos napi átlag"
+		lineageTag: 489ea114-b501-5bf1-a09f-d60236872e05
+
+	measure 'Felirat: ML' = "Holt-Winters ETS heti szezonalitással" & UNICHAR(10) & "ugyanaz a fix rész"
+		lineageTag: 62a360a9-2473-52d6-841c-0a7c8a3fc177
+
+	column origin_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: bf301e8d-9345-5c8f-87c5-ca8dc24b49cd
+		sourceColumn: origin_date
+
+	column month_start
+		dataType: dateTime
+		isHidden
+		formatString: yyyy.mm.dd
+		summarizeBy: none
+		lineageTag: ee37fa63-4d73-5fd4-9e59-d84af6e38b53
+		sourceColumn: month_start
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		lineageTag: 7c5ff9ab-9701-5620-9a26-7bb85293698f
+		sourceColumn: month_date_key
+
+	column is_backtest
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		lineageTag: 615df45a-ce58-5430-9ee2-bb87f8799594
+		sourceColumn: is_backtest
+
+	column user_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: dc8179a8-0438-545e-97bb-58836b54fc46
+		sourceColumn: user_key
+
+	column category_key
+		dataType: string
+		isHidden
+		summarizeBy: none
+		lineageTag: fda9ddba-eaf3-50a1-b64a-4ac689c63a46
+		sourceColumn: category_key
+
+	column 'Hátralévő napok'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		lineageTag: d082d683-c73e-59bd-aa80-8adae0a2ce88
+		sourceColumn: days_remaining
+
+	column mtd_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 536ad10c-48b3-540e-922b-d3973e94fda2
+		sourceColumn: mtd_huf
+
+	column fixed_remaining_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 7f9b5f05-edb3-5abc-95da-1505808c837e
+		sourceColumn: fixed_remaining_huf
+
+	column variable_remaining_runrate_huf
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		lineageTag: 00f33fb8-9fbf-5583-89e1-9c2983fed654
+		sourceColumn: variable_remaining_runrate_huf
+
+	column variable_remaining_ml_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: ebf796a7-4fdd-51c5-82cd-ffcf17b23b87
+		sourceColumn: variable_remaining_ml_huf
+
+	column forecast_runrate_huf
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		summarizeBy: none
+		lineageTag: c546d68f-48df-59bf-b509-89fa8e5d4bf9
+		sourceColumn: forecast_runrate_huf
+
+	column forecast_ml_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: d69ec0ee-143a-5e30-a9a9-02d4b0c5ec87
+		sourceColumn: forecast_ml_huf
+
+	column actual_month_huf
+		dataType: double
+		isHidden
+		formatString: #,0 "Ft"
+		summarizeBy: sum
+		lineageTag: 45f459ae-4116-559a-927f-1adc3d5e603c
+		sourceColumn: actual_month_huf
+
+	column 'ML modell'
+		dataType: string
+		summarizeBy: none
+		lineageTag: 7e44fb54-2dc7-52f7-b4ab-1832e179c6db
+		sourceColumn: ml_model
+
+	partition 'Előrejelzés' = m
+		mode: import
+		source =
+			let
+			    Forrás = PostgreSQL.Database(PgServer, PgDatabase),
+			    Tábla = Forrás{[Schema="mart", Item="mart_forecast_comparison"]}[Data],
+			    Szűrt = Table.SelectRows(Tábla, each [is_backtest] = false)
+			in
+			    Szűrt
+
+	annotation PBI_ResultType = Table

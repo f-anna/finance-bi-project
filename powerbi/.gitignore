@@ -1,0 +1,4 @@
+# the imported data (real transactions!) and per-user settings stay local
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+*.pbix
