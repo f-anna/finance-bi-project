@@ -355,6 +355,24 @@ finance-bi-project/
 - **Materialization.** The facts are incremental on `_loaded_at`; the dimensions are tables.
 
 ### 6. dbt: mart layer + Python ML forecast (Job 6)
+**Status: done (2026-12-11).** 16 marts + `mart.forecast_ml` (Python); `dbt build` 252 checks pass, pytest 28.
+- **Forecast design.** Both methods share the month-to-date spending and the recurring charges still due
+  (`mart_recurring_calendar`); they differ only in the forecast of the remaining *variable* spending:
+  run-rate = 90-day average daily spend × days left; ML = Holt-Winters ETS with weekly seasonality on the user's
+  daily variable spend, split across categories by their 90-day share. Backtest: the same day of the previous
+  6 months (`mart_forecast_origins`). MAPE on the month total: ETS wins for 4 of 5 users (e.g. 30.0% → 25.2%).
+- **Deviations:**
+  - ETS is fitted per user (all categories), not per user × category: most category series are too sparse
+    for a weekly pattern; the category split uses recent shares.
+  - `mart_monthly_kpi` is per user × month (not × account): income and spending are consolidated across banks,
+    the per-account view is the balance (`mart_consolidated_balance`).
+  - Erste balance: computed from one known balance on any day (anchor) ± the transactions in between, by
+    transaction date. Synthetic anchors in a seed, real ones from `FINBI_BALANCE_ANCHORS` in `.env` (not in git).
+  - Added `mart_forecast_origins`, `mart_forecast_accuracy`, `mart_household_cost_share`; budgets exist for the
+    synthetic users (`seeds/budgets.csv`, per category group, from 2026-01).
+  - Run order until Dagster (step 8): dbt build excluding `mart_forecast_comparison+` → `python -m finbi.forecast`
+    → dbt build of `mart_forecast_comparison+`.
+
 - **`mart_monthly_kpi`.** Per user × account × month, plus a household-grain version `mart_household_monthly_kpi`:
   - nominal and real income and expense;
   - net savings and savings rate;

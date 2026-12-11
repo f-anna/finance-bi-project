@@ -41,6 +41,10 @@ seeds:
       +column_types: {priority: integer, pattern: text, merchant: text, category: text}
     recurring_overrides:
       +column_types: {user_id: text, counterparty_pattern: text, action: text, note: text}
+    budgets:
+      +column_types: {user_id: text, category_group: text, valid_from: date, monthly_budget_huf: numeric}
+    account_balance_anchors:
+      +column_types: {user_id: text, bank: text, currency: text, balance_date: date, balance: numeric}
 
 vars:
   # first day of the history (same as HISTORY_START in .env)
@@ -52,3 +56,8 @@ vars:
   topup_window_after_days: 6
   transfer_window_days: 3
   match_rounds: 4
+  # forecast: number of past months used for the backtest; as_of_date: null = last day with data
+  backtest_months: 6
+  as_of_date: null
+  # run-rate: trailing days used for the average daily variable spend
+  runrate_window_days: 90

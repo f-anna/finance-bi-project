@@ -1,0 +1,30 @@
+user_id,category_group,valid_from,monthly_budget_huf
+syn_akos,Étel és ital,2026-01-01,150000
+syn_akos,Közlekedés,2026-01-01,70000
+syn_akos,Lakhatás,2026-01-01,30000
+syn_akos,Pénzügyek,2026-01-01,20000
+syn_akos,Szabadidő,2026-01-01,25000
+syn_akos,Vásárlás,2026-01-01,45000
+syn_diak,Egészség és szépség,2026-01-01,5000
+syn_diak,Egyéb,2026-01-01,5000
+syn_diak,Étel és ital,2026-01-01,65000
+syn_diak,Közlekedés,2026-01-01,10000
+syn_diak,Lakhatás,2026-01-01,30000
+syn_diak,Pénzügyek,2026-01-01,10000
+syn_diak,Szabadidő,2026-01-01,10000
+syn_diak,Vásárlás,2026-01-01,15000
+syn_eszter,Egészség és szépség,2026-01-01,20000
+syn_eszter,Étel és ital,2026-01-01,140000
+syn_eszter,Közlekedés,2026-01-01,15000
+syn_eszter,Lakhatás,2026-01-01,340000
+syn_eszter,Oktatás és gyerek,2026-01-01,35000
+syn_eszter,Pénzügyek,2026-01-01,20000
+syn_eszter,Szabadidő,2026-01-01,55000
+syn_eszter,Vásárlás,2026-01-01,50000
+syn_szabaduszo,Egészség és szépség,2026-01-01,15000
+syn_szabaduszo,Étel és ital,2026-01-01,185000
+syn_szabaduszo,Közlekedés,2026-01-01,10000
+syn_szabaduszo,Lakhatás,2026-01-01,275000
+syn_szabaduszo,Pénzügyek,2026-01-01,120000
+syn_szabaduszo,Szabadidő,2026-01-01,40000
+syn_szabaduszo,Vásárlás,2026-01-01,35000

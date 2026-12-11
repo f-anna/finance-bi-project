@@ -1,0 +1,208 @@
+version: 2
+
+models:
+  - name: mart_forecast_origins
+    description: "Forecast origin dates: the current as-of date (months_back = 0) and the backtest months."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [origin_date]
+  - name: mart_monthly_kpi
+    description: "Personal monthly KPIs across banks, nominal and real; ratios precomputed."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_key, month_start]
+    columns:
+      - name: user_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_user'), field: user_key}
+      - name: month_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: spend_huf
+        data_tests: [not_null]
+      - name: income_huf
+        data_tests: [not_null]
+  - name: mart_household_monthly_kpi
+    description: "Household monthly KPIs; transfers between members are not income or spending."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [household_key, month_start]
+    columns:
+      - name: household_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_household'), field: household_key}
+      - name: month_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+  - name: mart_household_cost_share
+    description: "Each member's share of the household's spending per category group and month."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [household_key, user_key, month_start, category_group]
+    columns:
+      - name: user_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_user'), field: user_key}
+  - name: mart_category_month
+    description: "Spending per user × category × month with the 12-month average."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_key, category_key, month_start]
+    columns:
+      - name: category_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_category'), field: category_key}
+      - name: month_date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+  - name: mart_daily_spend
+    description: "Daily spending per user × category (fixed / variable); input of both forecasts."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_key, category_key, spend_date]
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+  - name: mart_recurring_calendar
+    description: "Expected recurring charges per origin month and their status (paid / upcoming / overdue)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [origin_date, recurring_series_key]
+    columns:
+      - name: recurring_series_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_recurring_series'), field: recurring_series_key}
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['paid', 'upcoming', 'overdue']}
+  - name: mart_recurring_series
+    description: "One row per recurring series: amounts, annual cost, price change, status."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [recurring_series_key]
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['Aktív', 'Új', 'Áremelés', 'Megszűnt']}
+      - name: next_expected_date
+        data_tests: [not_null]
+  - name: mart_forecast_runrate
+    description: "Run-rate forecast of the month's spending per origin × user × category."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [origin_date, user_key, category_key]
+    columns:
+      - name: forecast_huf
+        data_tests: [not_null]
+  - name: mart_forecast_comparison
+    description: "Run-rate vs ML forecast per origin × user × category."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [origin_date, user_key, category_key]
+    columns:
+      - name: category_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_category'), field: category_key}
+  - name: mart_forecast_accuracy
+    description: "Backtest error per user, month and method; MAPE and the better method."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_key, origin_date]
+  - name: mart_budget_vs_actual
+    description: "Budget vs actual vs forecast per user × category group × month."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_key, category_group, month_start]
+    columns:
+      - name: monthly_budget_huf
+        data_tests: [not_null]
+      - name: is_over_budget
+        data_tests: [not_null]
+  - name: mart_consolidated_balance
+    description: "Daily balance per account, original currency and HUF."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [account_key, balance_date]
+    columns:
+      - name: account_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_account'), field: account_key}
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: balance_huf
+        data_tests: [not_null]
+  - name: mart_money_flow
+    description: "Monthly flows for a Sankey chart (income → bank → bank → spending)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_key, month_start, flow_type, source_node, target_node]
+    columns:
+      - name: flow_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['Bevétel', 'Kiadás', 'Saját átvezetés', 'Háztartás']}
+  - name: mart_fx_cost
+    description: "Hidden cost of currency conversion per exchange or foreign-currency top-up."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [event_id]
+    columns:
+      - name: user_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_user'), field: user_key}
+      - name: cost_vs_mnb_huf
+        data_tests: [not_null]
+  - name: mart_unmatched_transfers
+    description: "Data quality: internal-looking movements whose other side was not found."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [transaction_key]
+    columns:
+      - name: reason
+        data_tests: [not_null]
