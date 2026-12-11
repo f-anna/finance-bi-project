@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: int_fx_daily_filled
+    description: An MNB rate for every day and currency (weekends/holidays filled forward), plus HUF = 1.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [rate_date, currency]
+    columns:
+      - name: rate_per_unit
+        data_tests: [not_null]
+
+  - name: int_cpi_monthly
+    description: Chained price level (latest published month = 100) and the deflator to today's forints.
+    columns:
+      - name: month
+        data_tests: [unique, not_null]
+      - name: deflator_to_latest
+        data_tests: [not_null]
+
+  - name: int_transactions_unioned
+    description: Erste and Revolut rows in one canonical shape; Revolut fees as separate rows.
+    columns:
+      - name: transaction_key
+        data_tests: [unique, not_null]
+
+  - name: int_revolut_exchanges
+    description: Revolut currency exchanges (both legs) with the effective rate and the cost vs the MNB rate.
+    columns:
+      - name: exchange_id
+        data_tests: [unique, not_null]
+      - name: sell_key
+        data_tests: [unique]
+      - name: buy_key
+        data_tests: [unique]
+      - name: effective_rate
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between mnb_rate * 0.9 and mnb_rate * 1.1"
+
+  - name: int_transfer_matches
+    description: Transactions that are internal money movements (own accounts or household), with their pair if found.
+    columns:
+      - name: transaction_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('int_transactions_unioned'), field: transaction_key}
+      - name: internal_scope
+        data_tests:
+          - accepted_values:
+              arguments: {values: [self, household]}
+      - name: match_rule
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [revolut_topup, own_name_transfer, own_name_unmatched, household_transfer, household_account,
+                         household_name, currency_exchange, revolut_pocket, own_account, own_account_category]
+
+  - name: int_transactions_enriched
+    description: The canonical transaction with merchant, category, direction, HUF and real (inflation-adjusted) amounts.
+    columns:
+      - name: transaction_key
+        data_tests: [unique, not_null]
+      - name: household_id
+        data_tests: [not_null]
+      - name: category
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('categories'), field: category}
+      - name: direction
+        data_tests:
+          - accepted_values:
+              arguments: {values: [income, expense, internal]}
+      - name: amount_huf
+        data_tests: [not_null]
+      - name: amount_huf_real
+        data_tests: [not_null]
+
+  - name: int_recurring_charges
+    description: Charges that belong to a detected recurring series (subscription or bill, monthly or yearly).
+    columns:
+      - name: transaction_key
+        data_tests:
+          - unique
+          - relationships:
+              arguments: {to: ref('int_transactions_enriched'), field: transaction_key}
+      - name: cadence
+        data_tests:
+          - accepted_values:
+              arguments: {values: [monthly, yearly]}
+      - name: series_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: [subscription, bill]}

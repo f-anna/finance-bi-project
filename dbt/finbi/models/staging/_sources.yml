@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Landing files loaded as text by `python -m finbi.ingest` (see src/finbi/ingest).
+    schema: raw
+    loaded_at_field: _loaded_at
+    tables:
+      - name: load_log
+        description: One row per loaded file (SHA-256, row count). Re-exported files are loaded again with a new batch.
+      - name: rejected_rows
+        description: Rows the loader could not read (account numbers masked).
+      - name: erste_transactions
+        description: Erste exports, whitelisted columns, account numbers as keyed hashes.
+        freshness:
+          warn_after: {count: 35, period: day}
+      - name: revolut_transactions
+        description: Revolut exports (mojibake already repaired by the loader).
+        freshness:
+          warn_after: {count: 35, period: day}
+      - name: mnb_rates
+        description: MNB official exchange rates per day and currency (text, decimal comma, unit).
+        freshness:
+          warn_after: {count: 3, period: day}
+          error_after: {count: 7, period: day}
+      - name: ksh_cpi
+        description: KSH STADAT ara0040 in long form (section, period, column, value).
+        freshness:
+          warn_after: {count: 45, period: day}

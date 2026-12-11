@@ -1,0 +1,54 @@
+version: 2
+
+seeds:
+  - name: users
+    description: The users whose exports are loaded; user_id = landing subfolder name.
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+  - name: households
+    description: Household membership with validity dates (a single user is a one-person household).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [household_id, user_id, valid_from]
+    columns:
+      - name: user_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('users'), field: user_id}
+  - name: categories
+    description: Canonical categories (with group and kind) used by every report.
+    columns:
+      - name: category
+        data_tests: [unique, not_null]
+      - name: kind
+        data_tests:
+          - accepted_values:
+              arguments: {values: [expense, income, internal]}
+  - name: erste_category_mapping
+    description: Erste's 49 categories → canonical category (empty = decide by merchant rule / default).
+    columns:
+      - name: erste_category
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests:
+          - relationships:
+              arguments: {to: ref('categories'), field: category}
+  - name: merchant_mapping
+    description: Case-insensitive regex rules on the raw counterparty + memo → merchant name and category. Lowest priority wins.
+    columns:
+      - name: pattern
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('categories'), field: category}
+  - name: recurring_overrides
+    description: Exclude (or later force) a counterparty in recurring-expense detection.
+    columns:
+      - name: action
+        data_tests:
+          - accepted_values:
+              arguments: {values: [exclude]}

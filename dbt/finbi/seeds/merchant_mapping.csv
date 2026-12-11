@@ -1,0 +1,68 @@
+priority,pattern,merchant,category
+10,"\mSpotify\M",Spotify,Előfizetések
+10,"NETFLIX",Netflix,Előfizetések
+10,"HBO ?MAX|hbomax",HBO Max,Előfizetések
+10,"DISNEY ?(PLUS|\+)",Disney+,Előfizetések
+10,"YOUTUBE",YouTube Premium,Előfizetések
+10,"OPENAI|CHATGPT",ChatGPT,Előfizetések
+10,"^Claude$|ANTHROPIC",Claude,Előfizetések
+10,"GITHUB",GitHub Copilot,Előfizetések
+10,"ADOBE",Adobe Creative Cloud,Előfizetések
+10,"GOOGLE ?\*? ?ONE|^Google One$",Google One,Előfizetések
+10,"MICROSOFT|^Microsoft$",Microsoft 365,Előfizetések
+10,"DUOLINGO",Duolingo,Előfizetések
+10,"CRUNCHYROLL",Crunchyroll,Előfizetések
+10,"Google Play",Google Play,Szórakozás
+10,"LIFE1",Life1 Fitness,Hobbi és sport
+20,"lakbér|bérleti díj|albérlet|kollégiumi díj",,Lakbér
+20,"MVM|VIZMUVEK|VÍZMŰVEK|FŐTÁV|FOTAV|ELMŰ|ELMU|\mDIGI\M|TELEKOM|YETTEL|VODAFONE|ONE HUNGARY",,Rezsi és szolgáltatók
+20,"GENERALI|ALLIANZ|GROUPAMA|UNION BIZTOSIT|biztosítás",,Biztosítás
+20,"\mNAV\M|szja",NAV,Adók és járulékok
+20,"Munkabér|NORDLICHT|PIXELHAZ|DIAKSZOVETKEZET|Diákmunka",,Fizetés
+20,"Ösztöndíj|Családi pótlék|zsebpénz",,Egyéb bevétel
+30,"TESCO",Tesco,Élelmiszer
+30,"\mLIDL\M",Lidl,Élelmiszer
+30,"\mSPAR\M|SPTTB",SPAR,Élelmiszer
+30,"\mALDI\M",Aldi,Élelmiszer
+30,"\mCBA\M",CBA,Élelmiszer
+30,"PENNY",Penny,Élelmiszer
+30,"AUCHAN",Auchan,Élelmiszer
+30,"BILLA",Billa,Élelmiszer
+30,"KONZUM",Konzum,Élelmiszer
+30,"FAMILY SHOP|FAMILI MARKET",Family Shop,Élelmiszer
+30,"SZUPER ?DISZKONT|DISZKONT|\mABC\M|CSEMEGE|ZÖLDSÉG|ZOLDSEG|SZUPERMARKET|MINI ?MARKET",,Élelmiszer
+40,"BURGER KING",Burger King,Étterem és kávézó
+40,"MCDONALD|\mMCD\M|Mc Opk",McDonald's,Étterem és kávézó
+40,"\mKFC\M|kfc\.hu",KFC,Étterem és kávézó
+40,"STARBUCKS",Starbucks,Étterem és kávézó
+40,"COSTA COFFEE",Costa Coffee,Étterem és kávézó
+40,"\mWOLT\M",Wolt,Étterem és kávézó
+40,"FOODORA",foodora,Étterem és kávézó
+40,"PRET A MANGER",Pret A Manger,Étterem és kávézó
+40,"FORNETTI",Fornetti,Étterem és kávézó
+40,"COCA-?COLA|CocaCola",Coca-Cola automata,Étterem és kávézó
+40,"PIZZA|KEBAB|DO:?NER|DÖNER|\mPHO\M|SUSHI|RAMEN|NOODLE|BISTRO|BÜFÉ|BUFE|ÉTTEREM|ETTEREM|E'TTEREM|KÁVÉ|KAVE|CAFE|CAFFE|CUKRÁSZDA|PÉKSÉG|PEKSEG|BAKERY|CURRY|IZAKAYA|DELI\M|Figlmüller|Konoba|Popeyes",,Étterem és kávézó
+50,"^BKK|BudapestGO",BKK,Közösségi közlekedés
+50,"MÁV|MA'V|\mMAV\M|VIMPAY|M\?VSzemely|m\?vszemely",MÁV,Közösségi közlekedés
+50,"^Bolt$|BOLT\.EU",Bolt,Közösségi közlekedés
+50,"Wiener Linien|ÖBB|\mTfL\M|^Railway$|Schlossbergbahn",,Közösségi közlekedés
+50,"^MOL$|\mMOL\M|\mOMV\M|SHELL",,Autó és üzemanyag
+50,"Parking|PARKOL",,Autó és üzemanyag
+60,"CINEMA CITY|CINEXT|Jegy\.hu|INTERTICKET|COOLTIX|Müpa|Szerencsejáték",,Szórakozás
+60,"Valve|STEAM",,Szórakozás
+60,"LIBRI|BOOKLINE|PAPIR|PAPÍR|PAPI.R|PIREX|Pirex|MiniCopy",,Oktatás
+60,"NEPTUN|menza",,Oktatás
+60,"Booking\.com|Tourism|Thermal|Spa\M|Schloss",,Utazás
+70,"AMAZON",Amazon,Online vásárlás
+70,"\mEMAG\M",eMAG,Online vásárlás
+70,"\mALZA\M",Alza,Online vásárlás
+70,"TEMU",Temu,Online vásárlás
+70,"VINTED",Vinted,Online vásárlás
+70,"\mH&M\M|H&M",H&M,Ruházat
+70,"\mC&A\M|C&A",C&A,Ruházat
+70,"DEICHMANN|TEZENIS|RESERVED|BERSHKA|SINSAY|NEW YORKER|BIJOU|PEPCO|DEDOLES|HASZNÁLTRUHA|HASZNA'LTRUHA",,Ruházat
+70,"\mDM\M|dm drogerie|ROSSMANN|MÜLLER|\mMULLER\M|\mLUSH\M",,Drogéria és szépségápolás
+70,"BENU|PATIKA|GYÓGYSZERTÁR|GYO'GYSZERTA'R",,Egészség és gyógyszer
+70,"IKEA|FLYING TIGER|\mTIGER\M|BUTLERS|Piktor|MixBazár|TEDI|MINISO",,Lakberendezés és háztartás
+70,"JÁTÉK|JA'TE'K|JATEK|Játék Webshop|KÉZIMUNKA|Kreatív Hobby|KREATIV HOBBY",,Gyerek és játék
+70,"MEDIA ?MARKT|\mMM GYOR\M|BestByte|BESTBYTE|acershop",,Elektronika
