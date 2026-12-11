@@ -40,7 +40,8 @@ seeds:
     merchant_mapping:
       +column_types: {priority: integer, pattern: text, merchant: text, category: text}
     recurring_overrides:
-      +column_types: {user_id: text, counterparty_pattern: text, action: text, note: text}
+      +column_types: {user_id: text, counterparty_pattern: text, action: text, cadence: text, status: text,
+                      next_charge_date: date, next_amount_huf: numeric, note: text}
     budgets:
       +column_types: {user_id: text, category_group: text, valid_from: date, monthly_budget_huf: numeric}
     account_balance_anchors:

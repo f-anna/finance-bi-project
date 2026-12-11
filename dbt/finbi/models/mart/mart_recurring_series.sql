@@ -3,6 +3,8 @@
 --           Új (new)             – first charge within the last 90 days
 --           Áremelés (price rise) – a lasting price change within the last 180 days
 --           Aktív                – otherwise
+--   A manual rule (int_recurring_overrides) can fix the status (cancelled / active) and the next charge (date, amount);
+--   a known upcoming price counts as a price rise. With one charge only, the interval is the cadence's (30 / 365 days).
 with as_of as (
     select max(as_of_date) as as_of_date from {{ ref('mart_forecast_origins') }}
 ),
@@ -39,6 +41,20 @@ series as (
     group by recurring_series_key
 ),
 
+series_plus as (
+    select
+        s.*,
+        d.override_status,
+        d.override_next_date,
+        d.override_next_amount_huf,
+        coalesce(s.median_interval_days, case d.cadence when 'yearly' then 365 else 30 end) as interval_days,
+        -- a known next price that differs from the last charge by more than 8%
+        d.override_next_amount_huf is not null
+            and abs(d.override_next_amount_huf / nullif(s.current_amount_huf, 0) - 1) > 0.08 as has_known_price_change
+    from series s
+    join {{ ref('dim_recurring_series') }} d using (recurring_series_key)
+),
+
 price_change as (
     select distinct on (g.recurring_series_key)
         g.recurring_series_key,
@@ -64,27 +80,41 @@ select
     s.first_charge_date,
     s.last_charge_date,
     s.median_interval_days,
-    (s.last_charge_date + s.median_interval_days::int)                          as next_expected_date,
-    s.current_amount_huf,
-    case when d.cadence = 'yearly' then s.current_amount_huf / 12 else s.current_amount_huf end as monthly_equivalent_huf,
-    case when d.cadence = 'yearly' then s.current_amount_huf else s.current_amount_huf * 12 end as annual_cost_huf,
+    coalesce(s.override_next_date,
+             case when d.cadence = 'yearly'          then s.last_charge_date + interval '1 year'
+                  when s.median_interval_days is null then s.last_charge_date + interval '1 month'
+                  else s.last_charge_date + s.median_interval_days::int end)::date  as next_expected_date,
+    s.amount_now_huf                                                            as current_amount_huf,
+    case when d.cadence = 'yearly' then s.amount_now_huf / 12 else s.amount_now_huf end as monthly_equivalent_huf,
+    case when d.cadence = 'yearly' then s.amount_now_huf else s.amount_now_huf * 12 end as annual_cost_huf,
     s.total_paid_huf,
-    s.last_price_change_date,
-    p.amount_before_change_huf,
-    p.amount_after_change_huf,
+    case when s.has_known_price_change then s.override_next_date else s.last_price_change_date end
+                                                                                as last_price_change_date,
+    case when s.has_known_price_change then s.current_amount_huf else p.amount_before_change_huf end
+                                                                                as amount_before_change_huf,
+    case when s.has_known_price_change then s.override_next_amount_huf else p.amount_after_change_huf end
+                                                                                as amount_after_change_huf,
     s.first_bank,
     s.last_bank,
     s.first_bank <> s.last_bank                                                 as moved_bank,
     case
-        when a.as_of_date - s.last_charge_date > s.median_interval_days + 7   then 'Megszűnt'
+        when s.override_status = 'cancelled'                                  then 'Megszűnt'
+        when s.override_status is distinct from 'active'
+         and a.as_of_date - s.last_charge_date > s.interval_days + 7          then 'Megszűnt'
+        when s.has_known_price_change
+          or s.last_price_change_date > a.as_of_date - 180                    then 'Áremelés'
         when s.first_charge_date > a.as_of_date - 90                          then 'Új'
-        when s.last_price_change_date > a.as_of_date - 180                    then 'Áremelés'
         else 'Aktív'
     end                                                                         as status,
-    a.as_of_date - s.last_charge_date <= s.median_interval_days + 7             as is_active,
+    case
+        when s.override_status = 'cancelled' then false
+        when s.override_status = 'active'    then true
+        else a.as_of_date - s.last_charge_date <= s.interval_days + 7
+    end                                                                         as is_active,
     a.as_of_date
 from {{ ref('dim_recurring_series') }} d
-join series s using (recurring_series_key)
+join (select *, coalesce(override_next_amount_huf, current_amount_huf) as amount_now_huf from series_plus) s
+  using (recurring_series_key)
 join {{ ref('dim_category') }} c on c.category = d.category
 cross join as_of a
 left join price_change p using (recurring_series_key)

@@ -75,7 +75,7 @@ unit_tests:
 
   - name: recurring_detection_edge_cases
     model: int_recurring_charges
-    description: "Price rise 4990 -> 5990 flagged once; USD price drifting a few % in HUF is not a price change; one skipped month in a long series is tolerated; a yearly plan (2 card charges) is found with its price step; two transfers a year apart are not a bill; a series that moves from Erste to Revolut (incl. a short February gap) stays one series; irregular shopping and an excluded merchant (override) are not recurring."
+    description: "Price rise 4990 -> 5990 flagged once; USD price drifting a few % in HUF is not a price change; one skipped month in a long series is tolerated; a yearly plan (2 card charges) is found with its price step; two transfers a year apart are not a bill; a series that moves from Erste to Revolut (incl. a short February gap) stays one series; irregular shopping and an excluded merchant (override) are not recurring; a monthly series with two slipped charge dates (78% regular) is found when it is in the Előfizetések category, but the same pattern in another category is not; a single yearly charge is recurring only when an include rule names it."
     given:
       - input: ref('int_transactions_enriched')
         rows:
@@ -116,9 +116,32 @@ unit_tests:
           - {"transaction_key": "lidl_2", "user_id": "u1", "bank": "erste", "transaction_date": "2026-02-01", "transaction_type": "card_payment", "merchant": "Lidl", "merchant_key": "lidl", "category": "Előfizetések", "amount": -10000, "amount_huf": -10000, "direction": "expense"}
           - {"transaction_key": "lidl_3", "user_id": "u1", "bank": "erste", "transaction_date": "2026-03-01", "transaction_type": "card_payment", "merchant": "Lidl", "merchant_key": "lidl", "category": "Előfizetések", "amount": -10000, "amount_huf": -10000, "direction": "expense"}
           - {"transaction_key": "lidl_4", "user_id": "u1", "bank": "erste", "transaction_date": "2026-04-01", "transaction_type": "card_payment", "merchant": "Lidl", "merchant_key": "lidl", "category": "Előfizetések", "amount": -10000, "amount_huf": -10000, "direction": "expense"}
-      - input: ref('recurring_overrides')
+          - {"transaction_key": "crunchy_1", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-01-01", "transaction_type": "card_payment", "merchant": "Crunchyroll", "merchant_key": "crunchyroll", "category": "Előfizetések", "amount": -2450, "amount_huf": -2450, "direction": "expense"}
+          - {"transaction_key": "crunchy_2", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-01-31", "transaction_type": "card_payment", "merchant": "Crunchyroll", "merchant_key": "crunchyroll", "category": "Előfizetések", "amount": -2450, "amount_huf": -2450, "direction": "expense"}
+          - {"transaction_key": "crunchy_3", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-03-03", "transaction_type": "card_payment", "merchant": "Crunchyroll", "merchant_key": "crunchyroll", "category": "Előfizetések", "amount": -2450, "amount_huf": -2450, "direction": "expense"}
+          - {"transaction_key": "crunchy_4", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-04-09", "transaction_type": "card_payment", "merchant": "Crunchyroll", "merchant_key": "crunchyroll", "category": "Előfizetések", "amount": -2450, "amount_huf": -2450, "direction": "expense"}
+          - {"transaction_key": "crunchy_5", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-05-04", "transaction_type": "card_payment", "merchant": "Crunchyroll", "merchant_key": "crunchyroll", "category": "Előfizetések", "amount": -2450, "amount_huf": -2450, "direction": "expense"}
+          - {"transaction_key": "crunchy_6", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-06-03", "transaction_type": "card_payment", "merchant": "Crunchyroll", "merchant_key": "crunchyroll", "category": "Előfizetések", "amount": -2450, "amount_huf": -2450, "direction": "expense"}
+          - {"transaction_key": "crunchy_7", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-07-22", "transaction_type": "card_payment", "merchant": "Crunchyroll", "merchant_key": "crunchyroll", "category": "Előfizetések", "amount": -2450, "amount_huf": -2450, "direction": "expense"}
+          - {"transaction_key": "crunchy_8", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-08-22", "transaction_type": "card_payment", "merchant": "Crunchyroll", "merchant_key": "crunchyroll", "category": "Előfizetések", "amount": -2450, "amount_huf": -2450, "direction": "expense"}
+          - {"transaction_key": "crunchy_9", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-09-21", "transaction_type": "card_payment", "merchant": "Crunchyroll", "merchant_key": "crunchyroll", "category": "Előfizetések", "amount": -2450, "amount_huf": -2450, "direction": "expense"}
+          - {"transaction_key": "crunchy_10", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-10-21", "transaction_type": "card_payment", "merchant": "Crunchyroll", "merchant_key": "crunchyroll", "category": "Előfizetések", "amount": -2450, "amount_huf": -2450, "direction": "expense"}
+          - {"transaction_key": "hair_1", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-01-01", "transaction_type": "card_payment", "merchant": "Fodrasz", "merchant_key": "fodrasz", "category": "Szépségápolás", "amount": -8000, "amount_huf": -8000, "direction": "expense"}
+          - {"transaction_key": "hair_2", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-01-31", "transaction_type": "card_payment", "merchant": "Fodrasz", "merchant_key": "fodrasz", "category": "Szépségápolás", "amount": -8000, "amount_huf": -8000, "direction": "expense"}
+          - {"transaction_key": "hair_3", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-03-03", "transaction_type": "card_payment", "merchant": "Fodrasz", "merchant_key": "fodrasz", "category": "Szépségápolás", "amount": -8000, "amount_huf": -8000, "direction": "expense"}
+          - {"transaction_key": "hair_4", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-04-09", "transaction_type": "card_payment", "merchant": "Fodrasz", "merchant_key": "fodrasz", "category": "Szépségápolás", "amount": -8000, "amount_huf": -8000, "direction": "expense"}
+          - {"transaction_key": "hair_5", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-05-04", "transaction_type": "card_payment", "merchant": "Fodrasz", "merchant_key": "fodrasz", "category": "Szépségápolás", "amount": -8000, "amount_huf": -8000, "direction": "expense"}
+          - {"transaction_key": "hair_6", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-06-03", "transaction_type": "card_payment", "merchant": "Fodrasz", "merchant_key": "fodrasz", "category": "Szépségápolás", "amount": -8000, "amount_huf": -8000, "direction": "expense"}
+          - {"transaction_key": "hair_7", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-07-22", "transaction_type": "card_payment", "merchant": "Fodrasz", "merchant_key": "fodrasz", "category": "Szépségápolás", "amount": -8000, "amount_huf": -8000, "direction": "expense"}
+          - {"transaction_key": "hair_8", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-08-22", "transaction_type": "card_payment", "merchant": "Fodrasz", "merchant_key": "fodrasz", "category": "Szépségápolás", "amount": -8000, "amount_huf": -8000, "direction": "expense"}
+          - {"transaction_key": "hair_9", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-09-21", "transaction_type": "card_payment", "merchant": "Fodrasz", "merchant_key": "fodrasz", "category": "Szépségápolás", "amount": -8000, "amount_huf": -8000, "direction": "expense"}
+          - {"transaction_key": "hair_10", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-10-21", "transaction_type": "card_payment", "merchant": "Fodrasz", "merchant_key": "fodrasz", "category": "Szépségápolás", "amount": -8000, "amount_huf": -8000, "direction": "expense"}
+          - {"transaction_key": "app_1", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-08-13", "transaction_type": "card_payment", "merchant": "Appyearly", "merchant_key": "appyearly", "category": "Előfizetések", "amount": -7500, "amount_huf": -7500, "direction": "expense"}
+          - {"transaction_key": "once_1", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-08-13", "transaction_type": "card_payment", "merchant": "Oneoff", "merchant_key": "oneoff", "category": "Előfizetések", "amount": -7500, "amount_huf": -7500, "direction": "expense"}
+      - input: ref('int_recurring_overrides')
         rows:
-          - {"user_id": "u1", "counterparty_pattern": "Lidl", "action": "exclude", "note": "weekly shop"}
+          - {"user_id": "u1", "counterparty_pattern": "Lidl", "action": "exclude", "cadence": null, "status": null, "next_charge_date": null, "next_amount_huf": null}
+          - {"user_id": "u1", "counterparty_pattern": "^Appyearly$", "action": "include", "cadence": "yearly", "status": "active", "next_charge_date": null, "next_amount_huf": null}
     expect:
       rows:
         - {"transaction_key": "netflix_1", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 6}
@@ -146,6 +169,17 @@ unit_tests:
         - {"transaction_key": "spotify_3", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
         - {"transaction_key": "spotify_4", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
         - {"transaction_key": "spotify_5", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
+        - {"transaction_key": "app_1", "cadence": "yearly", "series_type": "subscription", "is_price_change": false, "series_charges": 1}
+        - {"transaction_key": "crunchy_1", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 10}
+        - {"transaction_key": "crunchy_2", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 10}
+        - {"transaction_key": "crunchy_3", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 10}
+        - {"transaction_key": "crunchy_4", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 10}
+        - {"transaction_key": "crunchy_5", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 10}
+        - {"transaction_key": "crunchy_6", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 10}
+        - {"transaction_key": "crunchy_7", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 10}
+        - {"transaction_key": "crunchy_8", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 10}
+        - {"transaction_key": "crunchy_9", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 10}
+        - {"transaction_key": "crunchy_10", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 10}
 
   - name: merchant_and_category_assignment
     model: int_transactions_enriched
