@@ -400,6 +400,22 @@ finance-bi-project/
 - **`mart_unmatched_transfers`.** Transfers that look like Erste → Revolut moves but have no match, a data-quality output.
 
 ### 7. Tests
+**Status: done (2026-12-11).** pytest 28; dbt 259 (models, seeds, ~220 generic tests, 13 singular, 4 unit tests);
+source freshness 5/5.
+- **dbt unit tests** (`models/intermediate/_unit_tests.yml`, made-up rows, no real data):
+  - transfer matching: two equal top-ups in a week, a EUR top-up vs its HUF card payment, a missing counterpart,
+    a 3-day vs a 5-day lag, household transfers inside / outside the membership dates;
+  - exchange pairing and its cost vs MNB (incl. a fee on the foreign leg, another user's leg at the same second);
+  - recurring detection: price rise vs FX drift, a skipped month, a yearly plan, transfers to a friend a year apart,
+    a series moving from Erste to Revolut across February, irregular shopping, an override;
+  - merchant and category assignment: both banks' spellings → one merchant key, the category priority, the kind/sign rule.
+  - Checked that they catch errors: widening the transfer window to 5 days makes the transfer test fail.
+- **Singular tests added:** every transaction has an FX rate; unmatched internal movements ≤ 10% per user (warn);
+  reconstructed Erste balance never below −10,000 Ft (warn); plus the earlier reconciliation tests
+  (fact = stage, KPI = fact, pairs balance and are two-sided, internal moves are never income or spending).
+- **Deviation:** the "cancellation" case is tested via the mart status rather than a unit test (it depends on the as-of date).
+- Note: dbt unit tests compare values as text, so expected numbers are written in Postgres' format (`-5000.00`).
+
 - **pytest** (`tests/`), with fixture files:
   - Erste CSV: encoding, HU dates and numbers, column whitelist, hashing;
   - Revolut CSV: state filtering, fee, the deterministic id;

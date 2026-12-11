@@ -1,0 +1,201 @@
+version: 2
+
+unit_tests:
+  - name: transfer_matching_edge_cases
+    model: int_transfer_matches
+    description: "Two equal top-ups in one week pair with the nearest; a EUR top-up matches its HUF card payment at the MNB rate; a top-up without counterpart stays internal but unmatched; a 3-day lag matches, a 5-day lag does not (both sides are still internal via the learned own name); a household transfer pairs only while both are members; a purchase is not internal."
+    given:
+      - input: ref('int_transactions_unioned')
+        rows:
+          - {"transaction_key": "e1", "user_id": "u1", "bank": "erste", "transaction_type": "card_payment", "transaction_at": "2026-03-02 10:00:00", "transaction_date": "2026-03-02", "amount": -10000, "currency": "HUF", "raw_counterparty": "Revolut**1234*", "counterparty_name": null, "partner_account_hash": null, "own_account_hash": "own_u1", "bank_category": null, "is_completed": true}
+          - {"transaction_key": "r1", "user_id": "u1", "bank": "revolut", "transaction_type": "topup", "transaction_at": "2026-03-02 10:05:00", "transaction_date": "2026-03-02", "amount": 10000, "currency": "HUF", "raw_counterparty": null, "counterparty_name": null, "partner_account_hash": null, "own_account_hash": null, "bank_category": null, "is_completed": true}
+          - {"transaction_key": "e2", "user_id": "u1", "bank": "erste", "transaction_type": "card_payment", "transaction_at": "2026-03-04 18:00:00", "transaction_date": "2026-03-04", "amount": -10000, "currency": "HUF", "raw_counterparty": "Revolut**1234*", "counterparty_name": null, "partner_account_hash": null, "own_account_hash": "own_u1", "bank_category": null, "is_completed": true}
+          - {"transaction_key": "r2", "user_id": "u1", "bank": "revolut", "transaction_type": "topup", "transaction_at": "2026-03-04 18:01:00", "transaction_date": "2026-03-04", "amount": 10000, "currency": "HUF", "raw_counterparty": null, "counterparty_name": null, "partner_account_hash": null, "own_account_hash": null, "bank_category": null, "is_completed": true}
+          - {"transaction_key": "e3", "user_id": "u1", "bank": "erste", "transaction_type": "card_payment", "transaction_at": "2026-03-10 09:00:00", "transaction_date": "2026-03-10", "amount": -64641, "currency": "HUF", "raw_counterparty": "Revolut**5678*", "counterparty_name": null, "partner_account_hash": null, "own_account_hash": "own_u1", "bank_category": null, "is_completed": true}
+          - {"transaction_key": "r3", "user_id": "u1", "bank": "revolut", "transaction_type": "topup", "transaction_at": "2026-03-10 09:01:00", "transaction_date": "2026-03-10", "amount": 172, "currency": "EUR", "raw_counterparty": null, "counterparty_name": null, "partner_account_hash": null, "own_account_hash": null, "bank_category": null, "is_completed": true}
+          - {"transaction_key": "e4", "user_id": "u1", "bank": "erste", "transaction_type": "card_payment", "transaction_at": "2026-04-20 12:00:00", "transaction_date": "2026-04-20", "amount": -5000, "currency": "HUF", "raw_counterparty": "Revolut**9999*", "counterparty_name": null, "partner_account_hash": null, "own_account_hash": "own_u1", "bank_category": null, "is_completed": true}
+          - {"transaction_key": "o5", "user_id": "u1", "bank": "erste", "transaction_type": "transfer_out", "transaction_at": "2026-03-15 00:00:00", "transaction_date": "2026-03-15", "amount": -50000, "currency": "HUF", "raw_counterparty": null, "counterparty_name": "TESZT ELEK", "partner_account_hash": null, "own_account_hash": "own_u1", "bank_category": null, "is_completed": true}
+          - {"transaction_key": "i5", "user_id": "u1", "bank": "revolut", "transaction_type": "transfer_in", "transaction_at": "2026-03-18 08:00:00", "transaction_date": "2026-03-18", "amount": 50000, "currency": "HUF", "raw_counterparty": null, "counterparty_name": "Elek Teszt", "partner_account_hash": null, "own_account_hash": null, "bank_category": null, "is_completed": true}
+          - {"transaction_key": "o6", "user_id": "u1", "bank": "erste", "transaction_type": "transfer_out", "transaction_at": "2026-05-01 00:00:00", "transaction_date": "2026-05-01", "amount": -20000, "currency": "HUF", "raw_counterparty": null, "counterparty_name": "Teszt Elek", "partner_account_hash": null, "own_account_hash": "own_u1", "bank_category": null, "is_completed": true}
+          - {"transaction_key": "i6", "user_id": "u1", "bank": "revolut", "transaction_type": "transfer_in", "transaction_at": "2026-05-06 08:00:00", "transaction_date": "2026-05-06", "amount": 20000, "currency": "HUF", "raw_counterparty": null, "counterparty_name": "Teszt Elek", "partner_account_hash": null, "own_account_hash": null, "bank_category": null, "is_completed": true}
+          - {"transaction_key": "h7a", "user_id": "u1", "bank": "erste", "transaction_type": "transfer_out", "transaction_at": "2026-02-10 00:00:00", "transaction_date": "2026-02-10", "amount": -30000, "currency": "HUF", "raw_counterparty": null, "counterparty_name": "MINTA MÁRIA", "partner_account_hash": null, "own_account_hash": "own_u1", "bank_category": null, "is_completed": true}
+          - {"transaction_key": "h7b", "user_id": "u2", "bank": "revolut", "transaction_type": "transfer_in", "transaction_at": "2026-02-10 09:00:00", "transaction_date": "2026-02-10", "amount": 30000, "currency": "HUF", "raw_counterparty": null, "counterparty_name": "Teszt Elek", "partner_account_hash": null, "own_account_hash": null, "bank_category": null, "is_completed": true}
+          - {"transaction_key": "h8a", "user_id": "u1", "bank": "erste", "transaction_type": "transfer_out", "transaction_at": "2026-08-10 00:00:00", "transaction_date": "2026-08-10", "amount": -30000, "currency": "HUF", "raw_counterparty": null, "counterparty_name": "MINTA MÁRIA", "partner_account_hash": null, "own_account_hash": "own_u1", "bank_category": null, "is_completed": true}
+          - {"transaction_key": "h8b", "user_id": "u2", "bank": "revolut", "transaction_type": "transfer_in", "transaction_at": "2026-08-10 09:00:00", "transaction_date": "2026-08-10", "amount": 30000, "currency": "HUF", "raw_counterparty": null, "counterparty_name": "Teszt Elek", "partner_account_hash": null, "own_account_hash": null, "bank_category": null, "is_completed": true}
+          - {"transaction_key": "p9", "user_id": "u1", "bank": "erste", "transaction_type": "card_payment", "transaction_at": "2026-03-03 12:00:00", "transaction_date": "2026-03-03", "amount": -3000, "currency": "HUF", "raw_counterparty": "TESCO 4123", "counterparty_name": null, "partner_account_hash": null, "own_account_hash": "own_u1", "bank_category": null, "is_completed": true}
+      - input: ref('users')
+        rows:
+          - {"user_id": "u1", "display_name": "Teszt Elek"}
+          - {"user_id": "u2", "display_name": "Minta Mária"}
+      - input: ref('households')
+        rows:
+          - {"household_id": "hh", "user_id": "u1", "valid_from": "2026-01-01", "valid_to": "2026-06-30"}
+          - {"household_id": "hh", "user_id": "u2", "valid_from": "2026-01-01", "valid_to": "2026-06-30"}
+      - input: ref('int_fx_daily_filled')
+        rows:
+          - {"rate_date": "2026-03-10", "currency": "EUR", "rate_per_unit": 375.8}
+      - input: ref('int_revolut_exchanges')
+        rows: []
+    expect:
+      rows:
+        - {"transaction_key": "e1", "internal_scope": "self", "match_rule": "revolut_topup", "counterpart_key": "r1", "is_matched": true}
+        - {"transaction_key": "r1", "internal_scope": "self", "match_rule": "revolut_topup", "counterpart_key": "e1", "is_matched": true}
+        - {"transaction_key": "e2", "internal_scope": "self", "match_rule": "revolut_topup", "counterpart_key": "r2", "is_matched": true}
+        - {"transaction_key": "r2", "internal_scope": "self", "match_rule": "revolut_topup", "counterpart_key": "e2", "is_matched": true}
+        - {"transaction_key": "e3", "internal_scope": "self", "match_rule": "revolut_topup", "counterpart_key": "r3", "is_matched": true}
+        - {"transaction_key": "r3", "internal_scope": "self", "match_rule": "revolut_topup", "counterpart_key": "e3", "is_matched": true}
+        - {"transaction_key": "e4", "internal_scope": "self", "match_rule": "revolut_topup", "counterpart_key": null, "is_matched": false}
+        - {"transaction_key": "o5", "internal_scope": "self", "match_rule": "own_name_transfer", "counterpart_key": "i5", "is_matched": true}
+        - {"transaction_key": "i5", "internal_scope": "self", "match_rule": "own_name_transfer", "counterpart_key": "o5", "is_matched": true}
+        - {"transaction_key": "o6", "internal_scope": "self", "match_rule": "own_name_unmatched", "counterpart_key": null, "is_matched": false}
+        - {"transaction_key": "i6", "internal_scope": "self", "match_rule": "own_name_unmatched", "counterpart_key": null, "is_matched": false}
+        - {"transaction_key": "h7a", "internal_scope": "household", "match_rule": "household_transfer", "counterpart_key": "h7b", "is_matched": true}
+        - {"transaction_key": "h7b", "internal_scope": "household", "match_rule": "household_transfer", "counterpart_key": "h7a", "is_matched": true}
+
+  - name: exchange_pairing_and_cost
+    model: int_revolut_exchanges
+    description: "Legs pair by user and exact timestamp (another user's leg at the same second is ignored, a lone leg gives no row); cost vs MNB: buying 100 EUR for 40,650 at MNB 400 costs 650; selling 50 EUR for 19,800 with a 0.5 EUR fee costs 200 + 200."
+    given:
+      - input: ref('int_transactions_unioned')
+        rows:
+          - {"transaction_key": "b_huf", "user_id": "u1", "bank": "revolut", "transaction_type": "exchange", "transaction_at": "2026-03-01 10:00:00", "currency": "HUF", "amount": -40650, "fee": 0, "is_completed": true}
+          - {"transaction_key": "b_eur", "user_id": "u1", "bank": "revolut", "transaction_type": "exchange", "transaction_at": "2026-03-01 10:00:00", "currency": "EUR", "amount": 100, "fee": 0, "is_completed": true}
+          - {"transaction_key": "x_eur", "user_id": "u2", "bank": "revolut", "transaction_type": "exchange", "transaction_at": "2026-03-01 10:00:00", "currency": "EUR", "amount": 100, "fee": 0, "is_completed": true}
+          - {"transaction_key": "s_eur", "user_id": "u1", "bank": "revolut", "transaction_type": "exchange", "transaction_at": "2026-03-01 15:00:00", "currency": "EUR", "amount": -50, "fee": 0.5, "is_completed": true}
+          - {"transaction_key": "s_huf", "user_id": "u1", "bank": "revolut", "transaction_type": "exchange", "transaction_at": "2026-03-01 15:00:00", "currency": "HUF", "amount": 19800, "fee": 0, "is_completed": true}
+          - {"transaction_key": "lone", "user_id": "u1", "bank": "revolut", "transaction_type": "exchange", "transaction_at": "2026-03-01 18:00:00", "currency": "EUR", "amount": -10, "fee": 0, "is_completed": true}
+      - input: ref('int_fx_daily_filled')
+        rows:
+          - {"rate_date": "2026-03-01", "currency": "HUF", "rate_per_unit": 1}
+          - {"rate_date": "2026-03-01", "currency": "EUR", "rate_per_unit": 400}
+    expect:
+      rows:
+        - {"sell_key": "b_huf", "buy_key": "b_eur", "direction": "buy_foreign", "foreign_amount": 100, "huf_amount": 40650, "fee_huf": 0, "effective_rate": "406.5000000000000000", "cost_vs_mnb_huf": 650}
+        - {"sell_key": "s_eur", "buy_key": "s_huf", "direction": "sell_foreign", "foreign_amount": 50, "huf_amount": 19800, "fee_huf": "200.0", "effective_rate": "396.0000000000000000", "cost_vs_mnb_huf": "400.0"}
+
+  - name: recurring_detection_edge_cases
+    model: int_recurring_charges
+    description: "Price rise 4990 -> 5990 flagged once; USD price drifting a few % in HUF is not a price change; one skipped month in a long series is tolerated; a yearly plan (2 card charges) is found with its price step; two transfers a year apart are not a bill; a series that moves from Erste to Revolut (incl. a short February gap) stays one series; irregular shopping and an excluded merchant (override) are not recurring."
+    given:
+      - input: ref('int_transactions_enriched')
+        rows:
+          - {"transaction_key": "netflix_1", "user_id": "u1", "bank": "erste", "transaction_date": "2026-01-05", "transaction_type": "card_payment", "merchant": "Netflix", "merchant_key": "netflix", "category": "Előfizetések", "amount": -4990, "amount_huf": -4990, "direction": "expense"}
+          - {"transaction_key": "netflix_2", "user_id": "u1", "bank": "erste", "transaction_date": "2026-02-05", "transaction_type": "card_payment", "merchant": "Netflix", "merchant_key": "netflix", "category": "Előfizetések", "amount": -4990, "amount_huf": -4990, "direction": "expense"}
+          - {"transaction_key": "netflix_3", "user_id": "u1", "bank": "erste", "transaction_date": "2026-03-05", "transaction_type": "card_payment", "merchant": "Netflix", "merchant_key": "netflix", "category": "Előfizetések", "amount": -4990, "amount_huf": -4990, "direction": "expense"}
+          - {"transaction_key": "netflix_4", "user_id": "u1", "bank": "erste", "transaction_date": "2026-04-05", "transaction_type": "card_payment", "merchant": "Netflix", "merchant_key": "netflix", "category": "Előfizetések", "amount": -5990, "amount_huf": -5990, "direction": "expense"}
+          - {"transaction_key": "netflix_5", "user_id": "u1", "bank": "erste", "transaction_date": "2026-05-05", "transaction_type": "card_payment", "merchant": "Netflix", "merchant_key": "netflix", "category": "Előfizetések", "amount": -5990, "amount_huf": -5990, "direction": "expense"}
+          - {"transaction_key": "netflix_6", "user_id": "u1", "bank": "erste", "transaction_date": "2026-06-05", "transaction_type": "card_payment", "merchant": "Netflix", "merchant_key": "netflix", "category": "Előfizetések", "amount": -5990, "amount_huf": -5990, "direction": "expense"}
+          - {"transaction_key": "chatgpt_1", "user_id": "u1", "bank": "erste", "transaction_date": "2026-01-10", "transaction_type": "card_payment", "merchant": "Chatgpt", "merchant_key": "chatgpt", "category": "Előfizetések", "amount": -7600, "amount_huf": -7600, "direction": "expense"}
+          - {"transaction_key": "chatgpt_2", "user_id": "u1", "bank": "erste", "transaction_date": "2026-02-10", "transaction_type": "card_payment", "merchant": "Chatgpt", "merchant_key": "chatgpt", "category": "Előfizetések", "amount": -7850, "amount_huf": -7850, "direction": "expense"}
+          - {"transaction_key": "chatgpt_3", "user_id": "u1", "bank": "erste", "transaction_date": "2026-03-10", "transaction_type": "card_payment", "merchant": "Chatgpt", "merchant_key": "chatgpt", "category": "Előfizetések", "amount": -7500, "amount_huf": -7500, "direction": "expense"}
+          - {"transaction_key": "chatgpt_4", "user_id": "u1", "bank": "erste", "transaction_date": "2026-04-10", "transaction_type": "card_payment", "merchant": "Chatgpt", "merchant_key": "chatgpt", "category": "Előfizetések", "amount": -7700, "amount_huf": -7700, "direction": "expense"}
+          - {"transaction_key": "chatgpt_5", "user_id": "u1", "bank": "erste", "transaction_date": "2026-05-10", "transaction_type": "card_payment", "merchant": "Chatgpt", "merchant_key": "chatgpt", "category": "Előfizetések", "amount": -7900, "amount_huf": -7900, "direction": "expense"}
+          - {"transaction_key": "gym_1", "user_id": "u1", "bank": "erste", "transaction_date": "2026-01-01", "transaction_type": "direct_debit", "merchant": "Gym", "merchant_key": "gym", "category": "Előfizetések", "amount": -12000, "amount_huf": -12000, "direction": "expense"}
+          - {"transaction_key": "gym_2", "user_id": "u1", "bank": "erste", "transaction_date": "2026-02-01", "transaction_type": "direct_debit", "merchant": "Gym", "merchant_key": "gym", "category": "Előfizetések", "amount": -12000, "amount_huf": -12000, "direction": "expense"}
+          - {"transaction_key": "gym_3", "user_id": "u1", "bank": "erste", "transaction_date": "2026-03-01", "transaction_type": "direct_debit", "merchant": "Gym", "merchant_key": "gym", "category": "Előfizetések", "amount": -12000, "amount_huf": -12000, "direction": "expense"}
+          - {"transaction_key": "gym_4", "user_id": "u1", "bank": "erste", "transaction_date": "2026-05-01", "transaction_type": "direct_debit", "merchant": "Gym", "merchant_key": "gym", "category": "Előfizetések", "amount": -12000, "amount_huf": -12000, "direction": "expense"}
+          - {"transaction_key": "gym_5", "user_id": "u1", "bank": "erste", "transaction_date": "2026-06-01", "transaction_type": "direct_debit", "merchant": "Gym", "merchant_key": "gym", "category": "Előfizetések", "amount": -12000, "amount_huf": -12000, "direction": "expense"}
+          - {"transaction_key": "gym_6", "user_id": "u1", "bank": "erste", "transaction_date": "2026-07-01", "transaction_type": "direct_debit", "merchant": "Gym", "merchant_key": "gym", "category": "Előfizetések", "amount": -12000, "amount_huf": -12000, "direction": "expense"}
+          - {"transaction_key": "gym_7", "user_id": "u1", "bank": "erste", "transaction_date": "2026-08-01", "transaction_type": "direct_debit", "merchant": "Gym", "merchant_key": "gym", "category": "Előfizetések", "amount": -12000, "amount_huf": -12000, "direction": "expense"}
+          - {"transaction_key": "duolingo_1", "user_id": "u1", "bank": "erste", "transaction_date": "2024-03-15", "transaction_type": "card_payment", "merchant": "Duolingo", "merchant_key": "duolingo", "category": "Előfizetések", "amount": -12000, "amount_huf": -12000, "direction": "expense"}
+          - {"transaction_key": "duolingo_2", "user_id": "u1", "bank": "erste", "transaction_date": "2025-03-15", "transaction_type": "card_payment", "merchant": "Duolingo", "merchant_key": "duolingo", "category": "Előfizetések", "amount": -13000, "amount_huf": -13000, "direction": "expense"}
+          - {"transaction_key": "barat_1", "user_id": "u1", "bank": "erste", "transaction_date": "2024-06-01", "transaction_type": "transfer_out", "merchant": "Barat", "merchant_key": "barat", "category": "Előfizetések", "amount": -50000, "amount_huf": -50000, "direction": "expense"}
+          - {"transaction_key": "barat_2", "user_id": "u1", "bank": "erste", "transaction_date": "2025-06-01", "transaction_type": "transfer_out", "merchant": "Barat", "merchant_key": "barat", "category": "Előfizetések", "amount": -50000, "amount_huf": -50000, "direction": "expense"}
+          - {"transaction_key": "spotify_1", "user_id": "u1", "bank": "erste", "transaction_date": "2026-01-30", "transaction_type": "card_payment", "merchant": "Spotify", "merchant_key": "spotify", "category": "Előfizetések", "amount": -3290, "amount_huf": -3290, "direction": "expense"}
+          - {"transaction_key": "spotify_2", "user_id": "u1", "bank": "erste", "transaction_date": "2026-02-28", "transaction_type": "card_payment", "merchant": "Spotify", "merchant_key": "spotify", "category": "Előfizetések", "amount": -3290, "amount_huf": -3290, "direction": "expense"}
+          - {"transaction_key": "spotify_3", "user_id": "u1", "bank": "erste", "transaction_date": "2026-03-30", "transaction_type": "card_payment", "merchant": "Spotify", "merchant_key": "spotify", "category": "Előfizetések", "amount": -3290, "amount_huf": -3290, "direction": "expense"}
+          - {"transaction_key": "spotify_4", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-04-30", "transaction_type": "card_payment", "merchant": "Spotify", "merchant_key": "spotify", "category": "Előfizetések", "amount": -3290, "amount_huf": -3290, "direction": "expense"}
+          - {"transaction_key": "spotify_5", "user_id": "u1", "bank": "revolut", "transaction_date": "2026-05-30", "transaction_type": "card_payment", "merchant": "Spotify", "merchant_key": "spotify", "category": "Előfizetések", "amount": -3290, "amount_huf": -3290, "direction": "expense"}
+          - {"transaction_key": "spar_1", "user_id": "u1", "bank": "erste", "transaction_date": "2026-01-03", "transaction_type": "card_payment", "merchant": "Spar", "merchant_key": "spar", "category": "Előfizetések", "amount": -8000, "amount_huf": -8000, "direction": "expense"}
+          - {"transaction_key": "spar_2", "user_id": "u1", "bank": "erste", "transaction_date": "2026-01-09", "transaction_type": "card_payment", "merchant": "Spar", "merchant_key": "spar", "category": "Előfizetések", "amount": -3000, "amount_huf": -3000, "direction": "expense"}
+          - {"transaction_key": "spar_3", "user_id": "u1", "bank": "erste", "transaction_date": "2026-01-20", "transaction_type": "card_payment", "merchant": "Spar", "merchant_key": "spar", "category": "Előfizetések", "amount": -12000, "amount_huf": -12000, "direction": "expense"}
+          - {"transaction_key": "spar_4", "user_id": "u1", "bank": "erste", "transaction_date": "2026-02-02", "transaction_type": "card_payment", "merchant": "Spar", "merchant_key": "spar", "category": "Előfizetések", "amount": -5000, "amount_huf": -5000, "direction": "expense"}
+          - {"transaction_key": "spar_5", "user_id": "u1", "bank": "erste", "transaction_date": "2026-02-25", "transaction_type": "card_payment", "merchant": "Spar", "merchant_key": "spar", "category": "Előfizetések", "amount": -9000, "amount_huf": -9000, "direction": "expense"}
+          - {"transaction_key": "spar_6", "user_id": "u1", "bank": "erste", "transaction_date": "2026-03-01", "transaction_type": "card_payment", "merchant": "Spar", "merchant_key": "spar", "category": "Előfizetések", "amount": -4000, "amount_huf": -4000, "direction": "expense"}
+          - {"transaction_key": "lidl_1", "user_id": "u1", "bank": "erste", "transaction_date": "2026-01-01", "transaction_type": "card_payment", "merchant": "Lidl", "merchant_key": "lidl", "category": "Előfizetések", "amount": -10000, "amount_huf": -10000, "direction": "expense"}
+          - {"transaction_key": "lidl_2", "user_id": "u1", "bank": "erste", "transaction_date": "2026-02-01", "transaction_type": "card_payment", "merchant": "Lidl", "merchant_key": "lidl", "category": "Előfizetések", "amount": -10000, "amount_huf": -10000, "direction": "expense"}
+          - {"transaction_key": "lidl_3", "user_id": "u1", "bank": "erste", "transaction_date": "2026-03-01", "transaction_type": "card_payment", "merchant": "Lidl", "merchant_key": "lidl", "category": "Előfizetések", "amount": -10000, "amount_huf": -10000, "direction": "expense"}
+          - {"transaction_key": "lidl_4", "user_id": "u1", "bank": "erste", "transaction_date": "2026-04-01", "transaction_type": "card_payment", "merchant": "Lidl", "merchant_key": "lidl", "category": "Előfizetések", "amount": -10000, "amount_huf": -10000, "direction": "expense"}
+      - input: ref('recurring_overrides')
+        rows:
+          - {"user_id": "u1", "counterparty_pattern": "Lidl", "action": "exclude", "note": "weekly shop"}
+    expect:
+      rows:
+        - {"transaction_key": "netflix_1", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 6}
+        - {"transaction_key": "netflix_2", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 6}
+        - {"transaction_key": "netflix_3", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 6}
+        - {"transaction_key": "netflix_4", "cadence": "monthly", "series_type": "subscription", "is_price_change": true, "series_charges": 6}
+        - {"transaction_key": "netflix_5", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 6}
+        - {"transaction_key": "netflix_6", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 6}
+        - {"transaction_key": "chatgpt_1", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
+        - {"transaction_key": "chatgpt_2", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
+        - {"transaction_key": "chatgpt_3", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
+        - {"transaction_key": "chatgpt_4", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
+        - {"transaction_key": "chatgpt_5", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
+        - {"transaction_key": "gym_1", "cadence": "monthly", "series_type": "bill", "is_price_change": false, "series_charges": 7}
+        - {"transaction_key": "gym_2", "cadence": "monthly", "series_type": "bill", "is_price_change": false, "series_charges": 7}
+        - {"transaction_key": "gym_3", "cadence": "monthly", "series_type": "bill", "is_price_change": false, "series_charges": 7}
+        - {"transaction_key": "gym_4", "cadence": "monthly", "series_type": "bill", "is_price_change": false, "series_charges": 7}
+        - {"transaction_key": "gym_5", "cadence": "monthly", "series_type": "bill", "is_price_change": false, "series_charges": 7}
+        - {"transaction_key": "gym_6", "cadence": "monthly", "series_type": "bill", "is_price_change": false, "series_charges": 7}
+        - {"transaction_key": "gym_7", "cadence": "monthly", "series_type": "bill", "is_price_change": false, "series_charges": 7}
+        - {"transaction_key": "duolingo_1", "cadence": "yearly", "series_type": "subscription", "is_price_change": false, "series_charges": 2}
+        - {"transaction_key": "duolingo_2", "cadence": "yearly", "series_type": "subscription", "is_price_change": true, "series_charges": 2}
+        - {"transaction_key": "spotify_1", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
+        - {"transaction_key": "spotify_2", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
+        - {"transaction_key": "spotify_3", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
+        - {"transaction_key": "spotify_4", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
+        - {"transaction_key": "spotify_5", "cadence": "monthly", "series_type": "subscription", "is_price_change": false, "series_charges": 5}
+
+  - name: merchant_and_category_assignment
+    model: int_transactions_enriched
+    description: "Store numbers and legal forms are dropped so both banks' spellings give one merchant key; rule > Erste category > category learned from Erste for the same merchant > default; a refund stays spending; an incoming transfer never gets an expense category; internal moves get the transfer category; fees are named after the bank; pending rows are left out."
+    given:
+      - input: ref('int_transactions_unioned')
+        rows:
+          - {"transaction_key": "m1", "user_id": "u1", "bank": "erste", "transaction_type": "card_payment", "raw_counterparty": "TESCO 4123 BUDAPEST", "memo": null, "counterparty_name": null, "bank_category": "Élelmiszer", "amount": -5000, "currency": "HUF", "transaction_date": "2026-03-01", "is_completed": true}
+          - {"transaction_key": "m2", "user_id": "u1", "bank": "revolut", "transaction_type": "card_payment", "raw_counterparty": "Tesco Áruház", "memo": null, "counterparty_name": null, "bank_category": null, "amount": -2000, "currency": "HUF", "transaction_date": "2026-03-01", "is_completed": true}
+          - {"transaction_key": "m3", "user_id": "u1", "bank": "erste", "transaction_type": "card_payment", "raw_counterparty": "KISBOLT KFT. 0042", "memo": null, "counterparty_name": null, "bank_category": "Élelmiszer", "amount": -1200, "currency": "HUF", "transaction_date": "2026-03-01", "is_completed": true}
+          - {"transaction_key": "m4", "user_id": "u1", "bank": "revolut", "transaction_type": "card_payment", "raw_counterparty": "Kisbolt", "memo": null, "counterparty_name": null, "bank_category": null, "amount": -800, "currency": "HUF", "transaction_date": "2026-03-01", "is_completed": true}
+          - {"transaction_key": "m5", "user_id": "u1", "bank": "revolut", "transaction_type": "card_refund", "raw_counterparty": "Tesco Áruház", "memo": null, "counterparty_name": null, "bank_category": null, "amount": 1000, "currency": "HUF", "transaction_date": "2026-03-01", "is_completed": true}
+          - {"transaction_key": "m6", "user_id": "u1", "bank": "erste", "transaction_type": "transfer_in", "raw_counterparty": "TESCO GLOBAL ZRT", "memo": null, "counterparty_name": "TESCO GLOBAL ZRT", "bank_category": null, "amount": 5000, "currency": "HUF", "transaction_date": "2026-03-01", "is_completed": true}
+          - {"transaction_key": "m7", "user_id": "u1", "bank": "erste", "transaction_type": "transfer_out", "raw_counterparty": null, "memo": null, "counterparty_name": "Kovács Péter", "bank_category": null, "amount": -40000, "currency": "HUF", "transaction_date": "2026-03-01", "is_completed": true}
+          - {"transaction_key": "m8", "user_id": "u1", "bank": "erste", "transaction_type": "card_payment", "raw_counterparty": "Revolut**1234*", "memo": null, "counterparty_name": null, "bank_category": null, "amount": -10000, "currency": "HUF", "transaction_date": "2026-03-01", "is_completed": true}
+          - {"transaction_key": "m9", "user_id": "u1", "bank": "revolut", "transaction_type": "fee", "raw_counterparty": null, "memo": null, "counterparty_name": null, "bank_category": null, "amount": -50, "currency": "HUF", "transaction_date": "2026-03-01", "is_completed": true}
+          - {"transaction_key": "m10", "user_id": "u1", "bank": "revolut", "transaction_type": "card_payment", "raw_counterparty": "Tesco Áruház", "memo": null, "counterparty_name": null, "bank_category": null, "amount": -999, "currency": "HUF", "transaction_date": "2026-03-01", "is_completed": false}
+      - input: ref('categories')
+        rows:
+          - {"category": "Élelmiszer", "category_group": "Étel és ital", "kind": "expense"}
+          - {"category": "Egyéb bevétel", "category_group": "Bevétel", "kind": "income"}
+          - {"category": "Egyéb kiadás", "category_group": "Egyéb", "kind": "expense"}
+          - {"category": "Átutalás magánszemélynek", "category_group": "Egyéb", "kind": "expense"}
+          - {"category": "Saját átvezetés", "category_group": "Belső mozgás", "kind": "internal"}
+          - {"category": "Banki díjak", "category_group": "Pénzügyek", "kind": "expense"}
+      - input: ref('merchant_mapping')
+        rows:
+          - {"priority": 10, "pattern": "tesco", "merchant": "Tesco", "category": "Élelmiszer"}
+      - input: ref('erste_category_mapping')
+        rows:
+          - {"erste_category": "Élelmiszer", "category": "Élelmiszer"}
+      - input: ref('int_transfer_matches')
+        rows:
+          - {"transaction_key": "m8", "internal_scope": "self", "match_rule": "revolut_topup", "transfer_pair_id": "p", "counterpart_key": "x", "is_matched": true}
+      - input: ref('int_fx_daily_filled')
+        rows:
+          - {"rate_date": "2026-03-01", "currency": "HUF", "rate_per_unit": 1, "is_filled": false}
+      - input: ref('int_cpi_monthly')
+        rows:
+          - {"month": "2026-03-01", "deflator_to_latest": 1, "is_estimated": false}
+      - input: ref('households')
+        rows: []
+    expect:
+      rows:
+        - {"transaction_key": "m1", "merchant": "Tesco", "merchant_key": "tesco", "category": "Élelmiszer", "category_source": "merchant_rule", "direction": "expense", "amount_huf": "-5000.00"}
+        - {"transaction_key": "m2", "merchant": "Tesco", "merchant_key": "tesco", "category": "Élelmiszer", "category_source": "merchant_rule", "direction": "expense", "amount_huf": "-2000.00"}
+        - {"transaction_key": "m3", "merchant": "KISBOLT KFT.", "merchant_key": "kisbolt", "category": "Élelmiszer", "category_source": "bank_category", "direction": "expense", "amount_huf": "-1200.00"}
+        - {"transaction_key": "m4", "merchant": "Kisbolt", "merchant_key": "kisbolt", "category": "Élelmiszer", "category_source": "learned_from_erste", "direction": "expense", "amount_huf": "-800.00"}
+        - {"transaction_key": "m5", "merchant": "Tesco", "merchant_key": "tesco", "category": "Élelmiszer", "category_source": "merchant_rule", "direction": "expense", "amount_huf": "1000.00"}
+        - {"transaction_key": "m6", "merchant": "Tesco", "merchant_key": "tesco", "category": "Egyéb bevétel", "category_source": "default", "direction": "income", "amount_huf": "5000.00"}
+        - {"transaction_key": "m7", "merchant": "Kovács Péter", "merchant_key": "kovacspeter", "category": "Átutalás magánszemélynek", "category_source": "default", "direction": "expense", "amount_huf": "-40000.00"}
+        - {"transaction_key": "m8", "merchant": "Revolut**1234*", "merchant_key": "revolut", "category": "Saját átvezetés", "category_source": "transfer_match", "direction": "internal", "amount_huf": "-10000.00"}
+        - {"transaction_key": "m9", "merchant": "Revolut", "merchant_key": "revolut", "category": "Banki díjak", "category_source": "default", "direction": "expense", "amount_huf": "-50.00"}
