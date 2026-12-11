@@ -84,6 +84,21 @@ The stage layer types and deduplicates the exports, matches transfers between yo
 assigns categories, converts to HUF at the MNB rate, computes the inflation-adjusted value, and detects
 recurring expenses. The matching tolerances are `vars` in `dbt/finbi/dbt_project.yml`.
 
+The `dwh` layer is the star schema (`dim_*`, `fact_*`) and `mart` holds the report-ready tables. The ML
+forecast is written by Python between two dbt runs (Dagster will run them in order):
+
+```powershell
+$D = "--project-dir", "dbt/finbi", "--profiles-dir", "dbt/finbi"
+uv run --env-file .env dbt build @D --exclude "mart_forecast_comparison+"   # everything up to the forecast inputs
+uv run --env-file .env python -m finbi.forecast                             # writes mart.forecast_ml
+uv run --env-file .env dbt build @D -s "mart_forecast_comparison+"          # comparison, accuracy, budget
+```
+
+The forecast "as of" date is the last day with data; set `--vars "as_of_date: 2026-11-15"` to look back.
+Erste exports have no balance column, so the daily balance is computed from one known balance (on any day)
+and the transactions before and after it. Synthetic users' known balances are in `seeds/account_balance_anchors.csv`;
+set your real ones in `.env` as `FINBI_BALANCE_ANCHORS` (see `.env.example`).
+
 ### Synthetic users
 
 ```powershell

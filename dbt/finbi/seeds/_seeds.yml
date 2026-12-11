@@ -52,3 +52,33 @@ seeds:
         data_tests:
           - accepted_values:
               arguments: {values: [exclude]}
+  - name: budgets
+    description: "Monthly budget per user × category group, valid from a month until a newer row (synthetic users)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_id, category_group, valid_from]
+    columns:
+      - name: user_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('users'), field: user_id}
+      - name: category_group
+        data_tests:
+          - relationships:
+              arguments: {to: ref('categories'), field: category_group}
+      - name: monthly_budget_huf
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments: {expression: "> 0"}
+  - name: account_balance_anchors
+    description: "A known Erste balance (end of day) for synthetic users; the export has none. Real ones come from FINBI_BALANCE_ANCHORS in .env."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_id, bank, currency]
+    columns:
+      - name: user_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('users'), field: user_id}

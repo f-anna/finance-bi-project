@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: ml
+    description: Written by Python (src/finbi/forecast), between two dbt runs (Dagster orders it).
+    schema: mart
+    tables:
+      - name: forecast_ml
+        description: ETS forecast of the remaining variable spending per origin × user × category.
+        loaded_at_field: created_at
+        freshness:
+          warn_after: {count: 2, period: day}
